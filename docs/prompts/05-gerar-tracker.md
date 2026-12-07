@@ -52,4 +52,4 @@ CRITÉRIOS (verifique por script, não a olho)
 - [x] Todo caminho `CODIGO` conferido contra o repositório por script.
 - [x] Pelo menos 70% `TRANSCRICAO` e pelo menos 5 `CODIGO`.
 - [x] Propostas rotuladas como "Proposta", não como decisão.
-- [ ] Cobertura de 80% dos itens: conferida por contagem dos IDs de PRD (FR, NFR, OBJ, OOS, RISK), RFC (ALT, Q, RISK) e ADRs; o FDD é coberto por seção, não por parágrafo.
+- [x] Cobertura de 80% dos itens: na primeira versão, medida em cerca de 65% pela auditoria de revisão; após a correção, conferida por script que compara as unidades enumeráveis de PRD, RFC e FDD (linhas de tabela e listas numeradas) com as linhas do Tracker.

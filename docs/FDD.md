@@ -65,7 +65,7 @@ A cada **2 segundos** [09:09 Diego] o loop executa:
 1. **[PROPOSTA]** Recuperação: linhas em `PROCESSING` há mais de um limite configurável (valor inicial sugerido: 60s, a confirmar) voltam a `PENDING`. Cobre queda do worker no meio de um envio. Pode gerar reenvio, aceito pelo at-least-once.
 2. Busca os eventos `PENDING` com `next_attempt_at <= agora`, ordenados por `created_at`, em **lote pequeno** [09:08 Diego; 09:12 Diego]. Tamanho do lote não definido na reunião. **[PROPOSTA]** valor inicial 20, constante do módulo.
 3. Para cada evento, em ordem: marca `PROCESSING` com `UPDATE ... WHERE id = ? AND status = 'PENDING'`; carrega o webhook; assina e envia (4.2.1); grava a tentativa em `webhook_deliveries`; e então marca `DELIVERED` (sucesso) ou aplica 4.3 (falha).
-4. Fim do ciclo, aguarda o próximo tick. Se o ciclo demorar mais que 2s, o próximo começa ao terminar (sem execuções concorrentes), mantendo single-worker.
+4. Fim do ciclo, aguarda o próximo tick. **Limitação:** o loop é sequencial; um endpoint que não responde ocupa o worker por até 10s por evento (seção 12, risco de bloqueio entre clientes). Se o ciclo demorar mais que 2s, o próximo começa ao terminar (sem execuções concorrentes), mantendo single-worker.
 
 **Ordenação.** Com um worker, a ordem é por `created_at` e portanto implícita por `order_id` [09:12 Diego]. Um evento em espera de retry não bloqueia eventos posteriores do mesmo pedido, então um retry pode chegar depois de um evento mais novo. Isso é consistente com a limitação documentada: não há garantia de ordenação global [09:13 Larissa].
 
@@ -91,7 +91,7 @@ Falha na entrega incrementa `attempts` e agenda o próximo envio [09:15–09:17]
 | 6ª | esgotou: vai para a DLQ |
 
 - O evento volta a `PENDING` com `next_attempt_at = agora + espera`.
-- **Interpretação de "5 tentativas"** (**[PROPOSTA]** a confirmar): são o envio inicial mais **5 retentativas**, nos intervalos 1m/5m/30m/2h/12h. É a leitura que fecha com "quase 15 horas entre primeira falha e última tentativa" [09:17 Diego]: 1m + 5m + 30m + 2h + 12h = 14h36m. Com 5 envios no total só haveria 4 intervalos (2h36m). O [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) registra a mesma leitura.
+- **Interpretação de "5 tentativas"** (**[PROPOSTA]** a confirmar pelos revisores; ver Q11 do [RFC](RFC.md)): envio inicial mais **5 retentativas**, uma por intervalo. A reunião também diz "total 5 tentativas" [09:48 Larissa]; a argumentação e a conta estão no [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md). Se a leitura mudar, esta tabela muda.
 - **[PROPOSTA]** Sem jitter; a reunião não discutiu.
 
 ### 4.4 DLQ e replay
@@ -114,7 +114,7 @@ Falha na entrega incrementa `attempts` e agenda o próximo envio [09:15–09:17]
 - `customer_id` não vem do JWT: é informado no body ou no path [09:32 Larissa]. **[PROPOSTA]** body em `POST`, query string em `GET` (lista).
 - Formato de erro do projeto: `{ "error": { "code", "message", "details?" } }` (`src/middlewares/error.middleware.ts`). Listas: `{ "data": [...], "pagination": {...} }` (`src/shared/http/response.ts`).
 - Nomes de campos de API em camelCase, como nos demais módulos (`customerId`, `totalCents`). O **payload enviado ao cliente** segue a lista snake_case da reunião [09:43 Diego].
-- URL **HTTPS obrigatória**, validada no schema Zod [09:23 Sofia].
+- URL **HTTPS obrigatória** [09:23 Sofia]. **[PROPOSTA]** O schema Zod valida só o formato de URL. A regra HTTPS é aplicada pelo `WebhookService` (função `assertHttpsUrl`), que lança `WebhookInvalidUrlError` (`400 WEBHOOK_INVALID_URL`, código citado em [09:28 Bruno]). Motivo: o `errorMiddleware` converte todo `ZodError` em `VALIDATION_ERROR`, então uma regra HTTPS dentro do Zod nunca produziria o código `WEBHOOK_INVALID_URL`. Alternativa para os revisores: manter a regra no Zod, como disse [09:23 Sofia], e aceitar `400 VALIDATION_ERROR` com `details` no campo `url`; nesse caso `WEBHOOK_INVALID_URL` sai da matriz.
 - **[PROPOSTA]** A secret só é devolvida na criação e na rotação. Nas demais respostas não aparece.
 
 ### 5.2 `POST /api/v1/webhooks` — cadastrar webhook
@@ -145,7 +145,7 @@ Response `201 Created`:
 }
 ```
 
-Status: `201`; `400 VALIDATION_ERROR` / `WEBHOOK_INVALID_URL` (URL não HTTPS); `401`; `404` customer inexistente (`NotFoundError('Customer')`, código `NOT_FOUND`).
+Status: `201`; `400 VALIDATION_ERROR` (corpo inválido) ou `400 WEBHOOK_INVALID_URL` (URL não HTTPS, ver 5.1); `401`; `404` customer inexistente (`NotFoundError('Customer')`, código `NOT_FOUND`).
 
 ### 5.3 `GET /api/v1/webhooks?customerId=<uuid>` — listar webhooks de um customer
 
@@ -178,9 +178,21 @@ Request (qualquer subconjunto) [09:33 Bruno]:
 { "url": "https://api.atlas.example/hooks/v2/orders", "events": ["PAID", "SHIPPED", "DELIVERED"], "active": true }
 ```
 
-Response `200 OK`: o webhook atualizado, no formato de 5.3 (sem `secret`).
+Response `200 OK` (webhook atualizado, sem `secret`):
 
-Status: `200`; `400 VALIDATION_ERROR` / `WEBHOOK_INVALID_URL`; `401`; `404 WEBHOOK_NOT_FOUND`. A edição não altera eventos já gravados na outbox, pois o payload é um snapshot (ADR-007).
+```json
+{
+  "id": "a3b1c2d4-0000-4000-8000-000000000001",
+  "customerId": "5f0c1b9e-2a1d-4a53-9a10-2c3f6a7d8e11",
+  "url": "https://api.atlas.example/hooks/v2/orders",
+  "events": ["PAID", "SHIPPED", "DELIVERED"],
+  "active": true,
+  "createdAt": "2026-01-15T12:00:00.000Z",
+  "updatedAt": "2026-01-15T14:20:00.000Z"
+}
+```
+
+Status: `200`; `400 VALIDATION_ERROR` ou `400 WEBHOOK_INVALID_URL` (ver 5.1); `401`; `404 WEBHOOK_NOT_FOUND`. A edição não altera eventos já gravados na outbox, pois o payload é um snapshot (ADR-007).
 
 ### 5.5 `DELETE /api/v1/webhooks/:id` — remover webhook
 
@@ -307,14 +319,14 @@ Todas as tabelas seguem o padrão de `prisma/schema.prisma`: chave `String @id @
 
 Padrão do projeto: classes que estendem `AppError` ou suas subclasses com código fixo, como `InsufficientStockError` (`src/shared/errors/http-errors.ts`). Prefixo `WEBHOOK_` [09:29 Larissa]. Os três primeiros códigos foram citados na reunião [09:28 Bruno]; os demais são **[PROPOSTA]**.
 
-| Código | HTTP | Classe base | Quando |
-| --- | --- | --- | --- |
-| `WEBHOOK_NOT_FOUND` | 404 | `AppError` | Webhook inexistente ou removido (PATCH, DELETE, rotação, deliveries) |
-| `WEBHOOK_INVALID_URL` | 400 | `BadRequestError` | URL não é HTTPS [09:23 Sofia] |
-| `WEBHOOK_SECRET_REQUIRED` | 422 | `UnprocessableEntityError` | Citado em [09:28]; **[PROPOSTA]** de uso: webhook sem secret utilizável no momento do envio |
-| `WEBHOOK_PAYLOAD_TOO_LARGE` | 422 | `UnprocessableEntityError` | Payload acima de 64KB na inserção da outbox [09:24 Larissa] |
-| `WEBHOOK_DEAD_LETTER_NOT_FOUND` | 404 | `AppError` | Replay de item inexistente |
-| `WEBHOOK_DEAD_LETTER_ALREADY_REPLAYED` | 409 | `ConflictError` | Replay repetido do mesmo item |
+| ID | Código | HTTP | Classe base | Quando |
+| --- | --- | --- | --- | --- |
+| FDD-ERR-01 | `WEBHOOK_NOT_FOUND` | 404 | `AppError` | Webhook inexistente ou removido (PATCH, DELETE, rotação, deliveries) |
+| FDD-ERR-02 | `WEBHOOK_INVALID_URL` | 400 | `BadRequestError` | URL não é HTTPS [09:23 Sofia]; lançado pelo `WebhookService` (**[PROPOSTA]**, ver 5.1) |
+| FDD-ERR-03 | `WEBHOOK_SECRET_REQUIRED` | 422 | `UnprocessableEntityError` | Citado em [09:28]; **[PROPOSTA]** de uso: webhook sem secret utilizável no momento do envio |
+| FDD-ERR-04 | `WEBHOOK_PAYLOAD_TOO_LARGE` | 422 | `UnprocessableEntityError` | Payload acima de 64KB na inserção da outbox [09:24 Larissa] |
+| FDD-ERR-05 | `WEBHOOK_DEAD_LETTER_NOT_FOUND` | 404 | `AppError` | Replay de item inexistente |
+| FDD-ERR-08 | `WEBHOOK_DEAD_LETTER_ALREADY_REPLAYED` | 409 | `ConflictError` | Replay repetido do mesmo item |
 
 Erros que **não** viram resposta HTTP: falhas de entrega são registradas em `webhook_outbox.lastError` e em `webhook_deliveries`, com motivos como `WEBHOOK_DELIVERY_TIMEOUT` (10s sem resposta), `WEBHOOK_DELIVERY_HTTP_ERROR` (status não 2xx) e `WEBHOOK_DELIVERY_NETWORK_ERROR`, além de `WEBHOOK_ENDPOINT_INACTIVE` (5.5). Todos esses motivos são **[PROPOSTA]**.
 
@@ -356,7 +368,7 @@ Validações de Zod, erros do Prisma (`P2002`, `P2025`) e `UNAUTHORIZED`/`FORBID
 
 - **Nenhuma infraestrutura nova**: MySQL, Prisma, Zod, Express, Pino e JWT já existentes [09:07; 09:30].
 - Node `>= 20` (`package.json`): `fetch` e `AbortSignal.timeout` nativos; `crypto` nativo para UUID, HMAC e secret.
-- **Compatibilidade da API**: apenas rotas novas; nenhuma rota existente muda de contrato. `PATCH /orders/:id/status` mantém request e response; ganha uma escrita extra na transação.
+- **Compatibilidade da API**: apenas rotas novas; nenhuma rota existente muda de contrato. `PATCH /orders/:id/status` mantém request e response de sucesso; ganha uma escrita extra na transação e **um novo modo de falha**: a inserção na outbox que falhar (inclusive `422 WEBHOOK_PAYLOAD_TOO_LARGE`, seção 4.1 passo 6) desfaz a mudança de status e devolve erro ao chamador.
 - **Migration**: aditiva (4 tabelas novas), sem alteração nas tabelas existentes.
 - **Deploy**: o worker é um segundo processo; mesma imagem e mesmas variáveis de ambiente. Os scripts do worker em `package.json` (desenvolvimento e produção) seguem o par `dev`/`start` existente. O script `npm run worker` é exigido [09:11 Larissa].
 - Prazo: 3 sprints, incluindo ao menos 2 dias úteis de revisão de segurança da Sofia antes do deploy [09:46 Larissa; 09:46 Sofia].
@@ -378,19 +390,20 @@ Validações de Zod, erros do Prisma (`P2002`, `P2025`) e `UNAUTHORIZED`/`FORBID
 
 ## 12. Riscos e mitigação
 
-| Risco | Mitigação |
-| --- | --- |
-| `changeStatus` mais pesado por mais uma escrita, e payload gerado dentro da transação | Escrita única por webhook interessado; payload enxuto, sem `items` [09:43]. |
-| Evento duplicado chega ao cliente | Esperado (at-least-once); `X-Event-Id` estável; documentação destacada no portal [09:26 Marcos]. |
-| Retry entrega eventos do mesmo pedido fora de ordem | Limitação conhecida (seção 4.2). Clientes devem se apoiar em `timestamp`/`to_status`. Sem garantia global [09:14 Marcos]. |
-| Perda de ordenação ao escalar workers | Documentada; opções futuras: particionar por `order_id` ou lock pessimista [09:13 Diego]. |
-| Vazamento de secret | Secret por endpoint, rotação com grace de 24h, redação em log (proposta) e revisão de segurança. |
-| Secret guardada de forma recuperável | Ponto para a revisão da Sofia; cifragem em repouso não definida. |
-| Outbox cresce sem arquivamento | Índices em status e `created_at` [09:08]; arquivamento tratado em feature futura. |
-| Worker cai com evento em `PROCESSING` | Recuperação por reset de linhas antigas (**[PROPOSTA]**), com possível reenvio aceito. |
-| Cliente sobrecarregado por rajadas | Sem rate limiting nesta fase; "observar e decidir depois" [09:39 Larissa]. |
-| Prazo apertado (fim de novembro) | Escopo limitado ao fechado em reunião; revisão de segurança agendada com antecedência [09:46–09:47]. |
-| Propostas não validadas (prefixo `/api/v1`, rota de rotação, tabela de entregas, assinatura dupla) | Marcadas neste documento; validar na sessão de revisão de Larissa, Bruno e Diego [09:50 Larissa]. |
+| ID | Risco | Mitigação |
+| --- | --- | --- |
+| FDD-RISK-01 | `changeStatus` mais pesado por mais uma escrita, e payload gerado dentro da transação | Escrita única por webhook interessado; payload enxuto, sem `items` [09:43]. |
+| FDD-RISK-02 | Evento duplicado chega ao cliente | Esperado (at-least-once); `X-Event-Id` estável; documentação destacada no portal [09:26 Marcos]. |
+| FDD-RISK-03 | Retry entrega eventos do mesmo pedido fora de ordem | Limitação conhecida (seção 4.2). Clientes devem se apoiar em `timestamp`/`to_status`. Sem garantia global [09:14 Marcos]. |
+| FDD-RISK-04 | Perda de ordenação ao escalar workers | Documentada; opções futuras: particionar por `order_id` ou lock pessimista [09:13 Diego]. |
+| FDD-RISK-05 | Vazamento de secret | Secret por endpoint, rotação com grace de 24h, redação em log (proposta) e revisão de segurança. |
+| FDD-RISK-06 | Secret guardada de forma recuperável | Ponto para a revisão da Sofia; cifragem em repouso não definida. |
+| FDD-RISK-07 | Outbox cresce sem arquivamento | Índices em status e `created_at` [09:08]; arquivamento tratado em feature futura. |
+| FDD-RISK-08 | Worker cai com evento em `PROCESSING` | Recuperação por reset de linhas antigas (**[PROPOSTA]**), com possível reenvio aceito. |
+| FDD-RISK-09 | Cliente sobrecarregado por rajadas | Sem rate limiting nesta fase; "observar e decidir depois" [09:39 Larissa]. |
+| FDD-RISK-10 | **Bloqueio entre clientes:** o loop é sequencial e o timeout é de 10s por chamada; um endpoint sem resposta atrasa, em até 10s por evento, os eventos seguintes do lote, inclusive de outros clientes, e pode estourar a meta de menos de 10s | **[PROPOSTA]** a decidir na revisão: (a) enviar em paralelo, com limite de concorrência, eventos de webhooks diferentes, mantendo a ordem por `order_id`; (b) reduzir o tamanho do lote. A opção (a) tensiona o worker único do [ADR-002](adrs/ADR-002-worker-separado-com-polling.md) (continua um processo, com concorrência interna). A meta de 10s vale "no caso normal" (PRD-OBJ-01). Sem decisão na reunião; observar a idade do evento `PENDING` mais antigo (seção 9). |
+| FDD-RISK-11 | Prazo apertado (fim de novembro) | Escopo limitado ao fechado em reunião; revisão de segurança agendada com antecedência [09:46–09:47]. |
+| FDD-RISK-12 | Propostas não validadas (prefixo `/api/v1`, rota de rotação, tabela de entregas, assinatura dupla) | Marcadas neste documento; validar na sessão de revisão de Larissa, Bruno e Diego [09:50 Larissa]. |
 
 ## 13. Integração com o sistema existente
 
@@ -403,7 +416,7 @@ Validações de Zod, erros do Prisma (`P2002`, `P2025`) e `UNAUTHORIZED`/`FORBID
 | `src/routes/index.ts` | Novo `router.use('/webhooks', buildWebhookRouter(controllers.webhooks))` e o tipo `Controllers` ganha `webhooks`. O replay fica sob `/admin/webhooks` (**[PROPOSTA]** de montagem). |
 | `src/shared/errors/http-errors.ts` e `app-error.ts` | Classes `WebhookNotFoundError`, `WebhookInvalidUrlError` e as demais da seção 7, derivadas de `AppError`, `BadRequestError`, `ConflictError` ou `UnprocessableEntityError`, seguindo o padrão de `InsufficientStockError`. |
 | `src/middlewares/error.middleware.ts` | Sem alteração: já serializa `AppError`, `ZodError` e erros do Prisma [09:29 Bruno]. |
-| `src/middlewares/auth.middleware.ts` | `authenticate` em todas as rotas; `requireRole('ADMIN')` no replay. É o primeiro uso de `requireRole` em rota [09:36 Larissa]. |
+| `src/middlewares/auth.middleware.ts` | `authenticate` em todas as rotas; `requireRole('ADMIN')` no replay [09:36 Larissa]. O `requireRole` já é usado em `src/modules/users/user.routes.ts` (`GET /users/:id`); o replay o reaproveita, sem alterá-lo. |
 | `src/middlewares/validate.middleware.ts` | Schemas Zod do módulo (`webhook.schemas.ts`, novo) passam por `validate({ params, query, body })`, como em `order.routes.ts` e `customer.routes.ts`. |
 | `src/server.ts` | Modelo para `src/worker.ts` (novo): bootstrap, log de início, handlers de `SIGINT`/`SIGTERM`, `prisma.$disconnect()`. |
 | `src/config/database.ts` | `createPrismaClient`/`prisma` são reaproveitados; no processo do worker resultam numa instância separada da API, com a mesma `DATABASE_URL` [09:30 Bruno]. |

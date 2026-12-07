@@ -26,7 +26,8 @@ O trabalho foi feito **passo a passo, uma etapa por vez, com um commit por etapa
 4. **FDD** (`03-gerar-fdd.md`): o detalhamento de implementação, lendo o código real para a seção de integração.
 5. **PRD** (`04-gerar-prd.md`): por último entre os documentos de conteúdo, já com o escopo estável, para falar de produto sem repetir o FDD.
 6. **Tracker** (`05-gerar-tracker.md`): depois dos documentos, para ligar cada item à origem, com validação por script.
-7. **README** (`06-gerar-readme.md`): por último, para relatar o que de fato aconteceu.
+7. **README** (`06-gerar-readme.md`): para relatar o que de fato aconteceu.
+8. **Revisão final** (`07-gerar-relatorio-revisao.md`): auditoria crítica de todo o pacote contra os critérios do enunciado e dos prompts, com relatório em `docs/REVISAO.md`, seguida de correção das falhas e nova auditoria.
 
 Regras que apliquei em todos os prompts:
 - **Fontes fechadas:** só a transcrição e o código, sem conhecimento externo sobre "como webhooks costumam ser feitos".
@@ -37,7 +38,7 @@ Regras que apliquei em todos os prompts:
 
 ## Prompts customizados
 
-Os seis prompts completos estão em `docs/prompts/`. Dois deles, como foram usados:
+Os sete prompts completos estão em `docs/prompts/`. Dois deles, como foram usados:
 
 ### Prompt dos ADRs (`docs/prompts/01-gerar-adrs.md`)
 
@@ -125,13 +126,14 @@ CRITÉRIOS (verifique por script, não a olho)
 
 ## Iterações e ajustes
 
-O processo teve **uma geração por documento, mais uma rodada de alinhamento entre documentos e correções pontuais**. Os momentos em que algo precisou ser corrigido:
+O processo teve **uma geração por documento, uma rodada de alinhamento entre documentos, e uma rodada de revisão final com correção e nova auditoria**. Os momentos em que algo precisou ser corrigido:
 
 1. **"5 tentativas" não fechava com o total citado na reunião.** Nos ADRs, escrevi "5 tentativas, backoff 1m/5m/30m/2h/12h, quase 15 horas" copiando a fala da reunião. Ao detalhar o fluxo de retry no FDD, a conta não fechava: 1m + 5m + 30m + 2h + 12h = 14h36m são cinco intervalos, o que exige o envio inicial mais 5 reenvios (6 envios), e não 5 envios no total. A IA tinha reproduzido a frase sem checar a aritmética. Corrigi o ADR-003 para registrar essa leitura como **interpretação** (a reunião não a explicita), e alinhei o RFC, o PRD e o FDD ao mesmo texto. O FDD continua marcando a leitura como proposta a confirmar.
 2. **Sugestão de nomenclatura de ADR no repositório contradizia o enunciado.** `docs/adrs/README.md` sugeria `0001-titulo-da-decisao.md`, enquanto o desafio exige `ADR-NNN-titulo-em-kebab-case.md`. Segui o enunciado e atualizei o README da pasta com a convenção correta e um índice.
 3. **Plano inicial rejeitado.** A IA propôs executar o pacote de uma vez. Rejeitei e pedi etapas separadas, um commit por etapa e os prompts em arquivos. Isso mudou o workflow e gerou os arquivos de `docs/prompts/`.
 4. **Referência cruzada errada no FDD.** O fluxo de replay citava a seção 5.7, mas o endpoint de replay estava na 5.10; uma frase da matriz de erros também ficou truncada. Encontrei ao reler o documento depois de escrito e corrigi antes do commit.
 5. **Lacunas da reunião que a IA não deveria preencher em silêncio.** A exploração inicial apontou o que a transcrição não define: caminho da rotação de secret, tabela do histórico de entregas, formato de `X-Signature`, evento na criação do pedido, entre outros. Em vez de resolvê-las como se fossem decisões, os documentos as marcam como `[PROPOSTA]` ou como questões em aberto do RFC (itens 7 a 10), e o Tracker as registra com Tipo "Proposta".
+6. **A revisão final encontrou falhas que a geração e o alinhamento não tinham visto.** A primeira auditoria (commit `544b841`) reprovou o pacote: o FDD dizia que o replay seria o "primeiro uso de `requireRole`", mas `src/modules/users/user.routes.ts` já o usa; a cobertura do Tracker media cerca de 65%, abaixo dos 80% exigidos; a leitura de "5 tentativas" estava como fato no PRD e no RFC; e `WEBHOOK_INVALID_URL` contradizia a validação por Zod descrita no mesmo FDD. Corrigi cada item, registrei a contagem de tentativas como Q11 do RFC e rodei a auditoria de novo; o resultado está em `docs/REVISAO.md`.
 
 A conferência do Tracker foi feita por script: todo par `[hh:mm] Nome` existe na transcrição com o falante correto, e todo caminho de código existe no repositório.
 
@@ -144,15 +146,17 @@ Ordem sugerida de leitura:
 3. [`docs/adrs/`](docs/adrs/README.md): cada decisão isolada, com índice em `docs/adrs/README.md`.
 4. [`docs/FDD.md`](docs/FDD.md): como construir (fluxos, contratos, erros, integração com o código).
 5. [`docs/TRACKER.md`](docs/TRACKER.md): de onde veio cada item.
-6. [`docs/prompts/`](docs/prompts/): os prompts de cada etapa.
+6. [`docs/REVISAO.md`](docs/REVISAO.md): relatório da auditoria final do pacote.
+7. [`docs/prompts/`](docs/prompts/): os prompts de cada etapa.
 
 | Arquivo | Conteúdo |
 | --- | --- |
 | `docs/PRD.md` | Produto e negócio |
 | `docs/RFC.md` | Arquitetura e questões em aberto |
-| `docs/adrs/ADR-001` a `ADR-007` | Outbox no MySQL, worker com polling, retry e DLQ, HMAC-SHA256, at-least-once, reuso de padrões, payload em snapshot |
+| `docs/adrs/` (`ADR-001-…` a `ADR-007-…`) | Outbox no MySQL, worker com polling, retry e DLQ, HMAC-SHA256, at-least-once, reuso de padrões, payload em snapshot |
 | `docs/FDD.md` | Implementação |
 | `docs/TRACKER.md` | Rastreabilidade |
-| `docs/prompts/01-gerar-adrs.md` a `06-gerar-readme.md` | Prompts usados |
+| `docs/REVISAO.md` | Relatório de revisão do pacote |
+| `docs/prompts/01-gerar-adrs.md` a `07-gerar-relatorio-revisao.md` | Prompts usados |
 
 O que ficou em aberto de propósito: as propostas marcadas `[PROPOSTA]` no FDD (prefixo `/api/v1`, caminho da rotação de secret, tabela de entregas, assinatura durante a janela de 24h) precisam de validação dos revisores, como o próprio RFC registra.

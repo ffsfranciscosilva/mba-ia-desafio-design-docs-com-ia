@@ -33,7 +33,7 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | ADR-003-ALT-01 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Alternativa | Retry indefinido rejeitado: evento ficaria pendurado se o cliente sumisse | `TRANSCRICAO` | [09:15] Diego |
 | ADR-003-ALT-02 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Alternativa | 3 tentativas rejeitado: pouco para indisponibilidades como a de 2 horas | `TRANSCRICAO` | [09:16] Diego |
 | ADR-003-ALT-03 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Alternativa | Marcar como failed na própria outbox rejeitado em favor de tabela separada | `TRANSCRICAO` | [09:18] Diego |
-| ADR-003-INT | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Restrição | Interpretação: 5 tentativas = envio inicial + 5 reenvios, pois os intervalos somam 14h36m ("quase 15 horas") | `TRANSCRICAO` | [09:17] Diego |
+| ADR-003-INT | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Restrição | Interpretação: 5 tentativas = envio inicial + 5 reenvios, pois os intervalos somam 14h36m; a reunião também diz "total 5 tentativas" [09:48]; a confirmar | `TRANSCRICAO` | [09:17] Diego |
 | ADR-003-OOS | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Fora de escopo | E-mail ao cliente após falhas fora desta fase | `TRANSCRICAO` | [09:37] Larissa |
 | ADR-003-COD | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Referência de código | requireRole existente reaproveitado no replay | `CODIGO` | `src/middlewares/auth.middleware.ts` |
 | ADR-004-DEC-01 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Decisão | HMAC-SHA256 sobre o corpo do request, assinatura em X-Signature | `TRANSCRICAO` | [09:22] Sofia |
@@ -57,12 +57,13 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | ADR-006-COD-01 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Referência de código | Padrão de classes de erro com código fixo (InsufficientStockError etc.) | `CODIGO` | `src/shared/errors/http-errors.ts` |
 | ADR-006-COD-02 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Referência de código | Error middleware centralizado já trata AppError, Zod e Prisma | `CODIGO` | `src/middlewares/error.middleware.ts` |
 | ADR-006-COD-03 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Referência de código | Estrutura de módulo a seguir (controller, service, repository, routes, schemas) | `CODIGO` | `src/modules/orders/order.service.ts` |
-| ADR-006-NEG | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Trade-off | Acoplamento do OrderService à função de publicação; só Pino, sem métricas ou tracing no projeto | `CODIGO` | `src/shared/logger/index.ts` |
+| ADR-006-NEG | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Trade-off | OrderService passa a depender de função do módulo de webhooks (acoplamento) em vez de receber repository injetado | `TRANSCRICAO` | [09:41] Bruno |
+| ADR-006-NEG-02 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Trade-off | Projeto só tem Pino: sem métricas ou tracing, observabilidade além de logs fica sem cobertura | `CODIGO` | `src/shared/logger/index.ts` |
 | ADR-007-DEC | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Decisão | Outbox guarda payload já renderizado (snapshot) na inserção | `TRANSCRICAO` | [09:52] Larissa |
 | ADR-007-ALT | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Alternativa | Guardar só order_id e renderizar no envio rejeitado: estado pode mudar depois | `TRANSCRICAO` | [09:52] Larissa |
-| ADR-007-CTX | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Questão em aberto | Dúvida levantada: payload renderizado ou order_id com render no envio | `TRANSCRICAO` | [09:51] Bruno |
+| ADR-007-CTX | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Contexto | Dúvida levantada: payload renderizado ou order_id com render no envio | `TRANSCRICAO` | [09:51] Bruno |
 | ADR-007-PAY | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Decisão | Conteúdo do payload enxuto, sem items | `TRANSCRICAO` | [09:43] Diego |
-| RFC-META-01 | `docs/RFC.md` | Restrição | Revisores são os participantes da reunião | `TRANSCRICAO` | [09:00] Larissa |
+| RFC-META-01 | `docs/RFC.md` | Proposta | Revisores listados são os participantes da reunião (escolha do autor; Larissa convoca Bruno e Diego para revisar o design) | `TRANSCRICAO` | [09:50] Larissa |
 | RFC-META-02 | `docs/RFC.md` | Restrição | Larissa abre o doc de design e marca sessão de revisão com Bruno e Diego | `TRANSCRICAO` | [09:50] Larissa |
 | RFC-CTX-01 | `docs/RFC.md` | Contexto | Três clientes B2B (Atlas, MaxDistribuição, Nova Cargo) pedem notificação; hoje consultam GET /orders | `TRANSCRICAO` | [09:00] Marcos |
 | RFC-CTX-02 | `docs/RFC.md` | Contexto | "Tempo real" para o cliente é abaixo de 10 segundos | `TRANSCRICAO` | [09:02] Marcos |
@@ -91,13 +92,17 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | RFC-Q-09 | `docs/RFC.md` | Questão em aberto | Lacuna: recuperação de evento em processando e tamanho do lote ("batch pequeno") | `TRANSCRICAO` | [09:08] Diego |
 | RFC-Q-10 | `docs/RFC.md` | Questão em aberto | Lacuna: observabilidade; projeto só tem Pino | `CODIGO` | `src/shared/logger/index.ts` |
 | RFC-IMP-01 | `docs/RFC.md` | Requisito Funcional | changeStatus chama publishWebhookEvent dentro da transação; falha na outbox desfaz tudo | `TRANSCRICAO` | [09:40] Bruno |
-| RFC-RISK-01 | `docs/RFC.md` | Risco | Prazo: Atlas quer para fim de novembro; estimativa de 3 sprints | `TRANSCRICAO` | [09:45] Marcos |
-| RFC-RISK-02 | `docs/RFC.md` | Risco | Latência: polling de 2s aceito contra o limite de 10s | `TRANSCRICAO` | [09:10] Larissa |
-| RFC-RISK-03 | `docs/RFC.md` | Risco | Entregas duplicadas esperadas; documentar no portal | `TRANSCRICAO` | [09:26] Marcos |
-| RFC-RISK-04 | `docs/RFC.md` | Risco | Perda de ordenação ao escalar workers; limitação documentada | `TRANSCRICAO` | [09:13] Larissa |
-| RFC-RISK-05 | `docs/RFC.md` | Risco | Vazamento de secret por cliente; secret por endpoint e rotação | `TRANSCRICAO` | [09:22] Diego |
-| RFC-RISK-06 | `docs/RFC.md` | Risco | Replay indevido da DLQ; ADMIN e log de quem executou | `TRANSCRICAO` | [09:36] Sofia |
 | RFC-REV-01 | `docs/RFC.md` | Restrição | Revisão de segurança de 2 dias úteis antes do deploy | `TRANSCRICAO` | [09:46] Sofia |
+| RFC-Q-11 | `docs/RFC.md` | Questão em aberto | Lacuna: contagem de "5 tentativas" (5 envios no total ou envio inicial + 5 reenvios); precisa de confirmação de Larissa e Diego | `TRANSCRICAO` | [09:48] Larissa |
+| RFC-RISK-01 | `docs/RFC.md` | Risco | Prazo: Atlas quer fim de novembro; estimativa de 3 sprints | `TRANSCRICAO` | [09:45] Marcos |
+| RFC-RISK-02 | `docs/RFC.md` | Risco | Latência: polling de 2s aceito contra o limite de 10s | `TRANSCRICAO` | [09:10] Larissa |
+| RFC-RISK-03 | `docs/RFC.md` | Risco | Transação do changeStatus fica mais pesada (uma escrita a mais) | `TRANSCRICAO` | [09:04] Bruno |
+| RFC-RISK-04 | `docs/RFC.md` | Risco | Entregas duplicadas esperadas; documentar no portal | `TRANSCRICAO` | [09:26] Marcos |
+| RFC-RISK-05 | `docs/RFC.md` | Risco | Perda de ordenação ao escalar workers; limitação documentada | `TRANSCRICAO` | [09:13] Larissa |
+| RFC-RISK-06 | `docs/RFC.md` | Risco | Vazamento de secret por cliente; secret por endpoint e rotação | `TRANSCRICAO` | [09:22] Diego |
+| RFC-RISK-07 | `docs/RFC.md` | Risco | Crescimento da outbox sem arquivamento; índices em status e created_at | `TRANSCRICAO` | [09:08] Diego |
+| RFC-RISK-08 | `docs/RFC.md` | Risco | Replay indevido da DLQ; ADMIN e log de quem executou | `TRANSCRICAO` | [09:36] Sofia |
+| RFC-RISK-09 | `docs/RFC.md` | Risco | Bloqueio entre clientes: envio sequencial com timeout de 10s pode atrasar outros clientes (não definido na reunião) | `TRANSCRICAO` | [09:42] Diego |
 | PRD-FR-01 | `docs/PRD.md` | Requisito Funcional | Cadastrar webhook com URL e lista de status; secret gerada e devolvida | `TRANSCRICAO` | [09:31] Marcos |
 | PRD-FR-02 | `docs/PRD.md` | Requisito Funcional | Editar webhook (PATCH) | `TRANSCRICAO` | [09:33] Bruno |
 | PRD-FR-03 | `docs/PRD.md` | Requisito Funcional | Remover webhook (DELETE) | `TRANSCRICAO` | [09:33] Bruno |
@@ -106,7 +111,7 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | PRD-FR-06 | `docs/PRD.md` | Requisito Funcional | Mudança de status gera evento order.status_changed com dados básicos do pedido, sem items | `TRANSCRICAO` | [09:43] Diego |
 | PRD-FR-07 | `docs/PRD.md` | Requisito Funcional | Notificação assinada com HMAC-SHA256 e secret única por webhook | `TRANSCRICAO` | [09:22] Sofia |
 | PRD-FR-08 | `docs/PRD.md` | Requisito Funcional | Troca de secret pela API, antiga válida por 24h | `TRANSCRICAO` | [09:21] Sofia |
-| PRD-FR-09 | `docs/PRD.md` | Requisito Funcional | Retry com intervalos crescentes 1m/5m/30m/2h/12h | `TRANSCRICAO` | [09:17] Larissa |
+| PRD-FR-09 | `docs/PRD.md` | Requisito Funcional | Retry com intervalos crescentes 1m/5m/30m/2h/12h; leitura de "5 tentativas" como envio inicial + 5 reenvios a confirmar (RFC-Q-11) | `TRANSCRICAO` | [09:17] Larissa |
 | PRD-FR-10 | `docs/PRD.md` | Requisito Funcional | Esgotadas as tentativas, notificação guardada com conteúdo, motivo e horário | `TRANSCRICAO` | [09:18] Diego |
 | PRD-FR-11 | `docs/PRD.md` | Requisito Funcional | Replay por administrador, com registro de quem o fez; apenas ADMIN | `TRANSCRICAO` | [09:36] Sofia |
 | PRD-FR-12 | `docs/PRD.md` | Requisito Funcional | Consulta das últimas 100 entregas com sucesso/falha, payload, resposta e tempo | `TRANSCRICAO` | [09:34] Marcos |
@@ -128,7 +133,7 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | PRD-OBJ-01 | `docs/PRD.md` | Objetivo | Notificar em menos de 10 segundos (meta quantitativa) | `TRANSCRICAO` | [09:02] Marcos |
 | PRD-OBJ-02 | `docs/PRD.md` | Objetivo | Atender os 3 clientes que fizeram o pedido (meta derivada do pedido formal) | `TRANSCRICAO` | [09:00] Marcos |
 | PRD-OBJ-03 | `docs/PRD.md` | Objetivo | Entrega no fim de novembro, em 3 sprints com revisão de segurança | `TRANSCRICAO` | [09:46] Larissa |
-| PRD-OBJ-04 | `docs/PRD.md` | Objetivo | Zero mudanças de status sem evento correspondente | `TRANSCRICAO` | [09:40] Bruno |
+| PRD-OBJ-04 | `docs/PRD.md` | Objetivo | Zero mudanças de status sem evento correspondente (meta derivada da regra de atomicidade) | `TRANSCRICAO` | [09:40] Bruno |
 | PRD-PROB | `docs/PRD.md` | Contexto | Clientes consultam GET /orders repetidamente; integração lenta e cara | `TRANSCRICAO` | [09:00] Marcos |
 | PRD-MOT | `docs/PRD.md` | Contexto | Atlas pode migrar para concorrente se não entregue até o fim do trimestre | `TRANSCRICAO` | [09:00] Marcos |
 | PRD-CEN-01 | `docs/PRD.md` | Cenário | Usuários que representam o cliente cadastram webhooks pela API com JWT do sistema | `TRANSCRICAO` | [09:32] Marcos |
@@ -153,6 +158,32 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | PRD-TST | `docs/PRD.md` | Restrição | Testes ponta a ponta incluídos na integração com o order.service | `TRANSCRICAO` | [09:46] Larissa |
 | PRD-TRD-01 | `docs/PRD.md` | Trade-off | At-least-once: simples e padrão de mercado, repete notificações | `TRANSCRICAO` | [09:25] Diego |
 | PRD-TRD-02 | `docs/PRD.md` | Trade-off | Snapshot do pedido pode ficar defasado em relação ao estado atual, por desenho | `TRANSCRICAO` | [09:52] Larissa |
+| PRD-RISK-08 | `docs/PRD.md` | Risco | Cliente lento atrasa outros clientes por envio sequencial (avaliação do autor) | `TRANSCRICAO` | [09:42] Diego |
+| PRD-ACE-01 | `docs/PRD.md` | Critério de aceite | Cadastro, edição, listagem e remoção de webhooks com escolha de status; secret devolvida | `TRANSCRICAO` | [09:31] Marcos |
+| PRD-ACE-02 | `docs/PRD.md` | Critério de aceite | Mudança de status notifica só os webhooks interessados no status | `TRANSCRICAO` | [09:34] Bruno |
+| PRD-ACE-03 | `docs/PRD.md` | Critério de aceite | Notificação chega ao cliente em menos de 10 segundos no caso normal | `TRANSCRICAO` | [09:02] Marcos |
+| PRD-ACE-04 | `docs/PRD.md` | Critério de aceite | Cliente valida assinatura com a secret atual e, por 24h após a troca, também com a antiga | `TRANSCRICAO` | [09:21] Sofia |
+| PRD-ACE-05 | `docs/PRD.md` | Critério de aceite | Falha gera novas tentativas nos intervalos definidos; esgotadas, notificação fica guardada | `TRANSCRICAO` | [09:17] Larissa |
+| PRD-ACE-06 | `docs/PRD.md` | Critério de aceite | Só ADMIN reprocessa notificações guardadas e o registro mostra quem o fez | `TRANSCRICAO` | [09:36] Sofia |
+| PRD-ACE-07 | `docs/PRD.md` | Critério de aceite | Cliente vê as últimas 100 entregas de um webhook | `TRANSCRICAO` | [09:34] Marcos |
+| PRD-ACE-08 | `docs/PRD.md` | Critério de aceite | Não existe mudança de status sem registro do evento; lentidão de cliente não afeta o status | `TRANSCRICAO` | [09:40] Bruno |
+| PRD-ACE-09 | `docs/PRD.md` | Critério de aceite | URLs sem HTTPS são recusadas (e mensagens acima de 64 KB) | `TRANSCRICAO` | [09:23] Sofia |
+| PRD-ACE-10 | `docs/PRD.md` | Critério de aceite | Revisão de segurança concluída antes do deploy | `TRANSCRICAO` | [09:46] Sofia |
+| PRD-CEN-03 | `docs/PRD.md` | Cenário | Cadastro com escolha dos status a receber | `TRANSCRICAO` | [09:33] Marcos |
+| PRD-CEN-04 | `docs/PRD.md` | Cenário | Acompanhamento do pedido em menos de 10 segundos, sem consulta periódica | `TRANSCRICAO` | [09:02] Marcos |
+| PRD-CEN-05 | `docs/PRD.md` | Cenário | Cliente fora do ar: reenvios ao longo de cerca de 15 horas antes de desistir | `TRANSCRICAO` | [09:17] Diego |
+| PRD-CEN-06 | `docs/PRD.md` | Cenário | Investigação de falha: últimas 100 entregas com resposta e tempo | `TRANSCRICAO` | [09:34] Marcos |
+| PRD-CEN-07 | `docs/PRD.md` | Cenário | Troca de secret com 24h de convivência | `TRANSCRICAO` | [09:21] Sofia |
+| PRD-CEN-08 | `docs/PRD.md` | Cenário | Reprocessamento de notificação esgotada por administrador | `TRANSCRICAO` | [09:18] Diego |
+| PRD-TRD-03 | `docs/PRD.md` | Trade-off | Evento registrado com a mudança de status e enviado por outro processo; espera de até 2s aceita | `TRANSCRICAO` | [09:06] Diego |
+| PRD-TRD-04 | `docs/PRD.md` | Trade-off | Cinco reenvios, depois guarda e reprocessamento manual | `TRANSCRICAO` | [09:17] Larissa |
+| PRD-TRD-05 | `docs/PRD.md` | Trade-off | Assinatura com secret própria por webhook e troca com convivência de 24h | `TRANSCRICAO` | [09:22] Sofia |
+| PRD-TRD-06 | `docs/PRD.md` | Trade-off | Reuso dos padrões do projeto, sem tecnologia nova | `TRANSCRICAO` | [09:30] Larissa |
+| PRD-DEP-04 | `docs/PRD.md` | Dependência | Sistema de pedidos existente: a notificação depende da mudança de status já implementada | `CODIGO` | `src/modules/orders/order.service.ts` |
+| PRD-DEP-05 | `docs/PRD.md` | Dependência | Banco MySQL já em uso; nenhuma infraestrutura nova | `TRANSCRICAO` | [09:07] Diego |
+| PRD-DEP-06 | `docs/PRD.md` | Dependência | Clientes B2B implementam receptor HTTPS, validam assinatura e deduplicam por identificador de evento | `TRANSCRICAO` | [09:25] Diego |
+| PRD-DEP-07 | `docs/PRD.md` | Dependência | Dashboard visual é projeto separado do frontend e não bloqueia a feature | `TRANSCRICAO` | [09:40] Larissa |
+| PRD-DEP-08 | `docs/PRD.md` | Dependência | Produto documenta a duplicidade e a validação de assinatura no portal | `TRANSCRICAO` | [09:26] Marcos |
 | FDD-FLX-01 | `docs/FDD.md` | Fluxo | publishWebhookEvent chamado dentro de changeStatus, após o histórico e antes da releitura | `TRANSCRICAO` | [09:41] Bruno |
 | FDD-FLX-02 | `docs/FDD.md` | Fluxo | Filtro: só webhooks ativos do customer que incluem o status destino | `TRANSCRICAO` | [09:34] Bruno |
 | FDD-FLX-03 | `docs/FDD.md` | Proposta | Uma linha de outbox por par (evento, webhook); X-Event-Id por evento e X-Webhook-Id por endpoint | `TRANSCRICAO` | [09:44] Sofia |
@@ -165,14 +196,14 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | FDD-WRK-04 | `docs/FDD.md` | Proposta | Sucesso = 2xx, sem seguir redirecionamentos; fetch nativo do Node 20 ou superior | `CODIGO` | `package.json` |
 | FDD-WRK-05 | `docs/FDD.md` | Restrição | Ordenação por created_at com worker único; retry pode reordenar entre eventos do mesmo pedido | `TRANSCRICAO` | [09:12] Diego |
 | FDD-RTY-01 | `docs/FDD.md` | Fluxo | Tabela de espera: 1m, 5m, 30m, 2h, 12h, depois DLQ | `TRANSCRICAO` | [09:17] Diego |
-| FDD-RTY-02 | `docs/FDD.md` | Proposta | Interpretação de 5 tentativas = envio inicial + 5 reenvios; sem jitter | `TRANSCRICAO` | [09:17] Diego |
+| FDD-RTY-02 | `docs/FDD.md` | Proposta | Interpretação de 5 tentativas = envio inicial + 5 reenvios, a confirmar (RFC-Q-11); sem jitter | `TRANSCRICAO` | [09:17] Diego |
 | FDD-DLQ-01 | `docs/FDD.md` | Fluxo | Falha final: outbox marcada FAILED e linha em webhook_dead_letter em uma transação | `TRANSCRICAO` | [09:18] Diego |
-| FDD-DLQ-02 | `docs/FDD.md` | Fluxo | Replay reinsere como pendente mantendo o mesmo event_id; registra quem executou | `TRANSCRICAO` | [09:36] Sofia |
+| FDD-DLQ-02 | `docs/FDD.md` | Proposta | Replay reinsere como pendente mantendo o mesmo event_id; registra quem executou | `TRANSCRICAO` | [09:36] Sofia |
 | FDD-CONTRATO-01 | `docs/FDD.md` | Contrato | POST /webhooks: cadastra webhook e devolve a secret gerada | `TRANSCRICAO` | [09:31] Marcos |
 | FDD-CONTRATO-02 | `docs/FDD.md` | Contrato | GET /webhooks por customer, com resposta paginada no padrão do projeto | `TRANSCRICAO` | [09:33] Bruno |
 | FDD-CONTRATO-03 | `docs/FDD.md` | Contrato | PATCH /webhooks/:id para editar url, status e ativo | `TRANSCRICAO` | [09:33] Bruno |
-| FDD-CONTRATO-04 | `docs/FDD.md` | Contrato | DELETE /webhooks/:id; remoção lógica proposta | `TRANSCRICAO` | [09:33] Bruno |
-| FDD-CONTRATO-05 | `docs/FDD.md` | Contrato | Rotação de secret; caminho POST /webhooks/:id/rotate-secret é proposta (reunião não define) | `TRANSCRICAO` | [09:21] Sofia |
+| FDD-CONTRATO-04 | `docs/FDD.md` | Proposta | DELETE /webhooks/:id; remoção lógica proposta | `TRANSCRICAO` | [09:33] Bruno |
+| FDD-CONTRATO-05 | `docs/FDD.md` | Proposta | Rotação de secret; caminho POST /webhooks/:id/rotate-secret é proposta (reunião não define) | `TRANSCRICAO` | [09:21] Sofia |
 | FDD-CONTRATO-06 | `docs/FDD.md` | Contrato | GET /webhooks/:id/deliveries: últimas 100 entregas | `TRANSCRICAO` | [09:34] Marcos |
 | FDD-CONTRATO-07 | `docs/FDD.md` | Contrato | POST /admin/webhooks/dead-letter/:id/replay, ADMIN apenas | `TRANSCRICAO` | [09:35] Diego |
 | FDD-CONTRATO-08 | `docs/FDD.md` | Contrato | Payload de saída: event_id, event_type, timestamp, order_id, order_number, from_status, to_status, customer_id, total_cents | `TRANSCRICAO` | [09:43] Diego |
@@ -187,9 +218,9 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | FDD-MOD-04 | `docs/FDD.md` | Proposta | Tabela webhook_deliveries para o histórico de entregas (reunião só exige o endpoint) | `TRANSCRICAO` | [09:34] Marcos |
 | FDD-ERR-01 | `docs/FDD.md` | Erro | WEBHOOK_NOT_FOUND (404) | `TRANSCRICAO` | [09:28] Bruno |
 | FDD-ERR-02 | `docs/FDD.md` | Erro | WEBHOOK_INVALID_URL (400), URL não HTTPS | `TRANSCRICAO` | [09:28] Bruno |
-| FDD-ERR-03 | `docs/FDD.md` | Erro | WEBHOOK_SECRET_REQUIRED, código citado na reunião; uso proposto | `TRANSCRICAO` | [09:28] Bruno |
+| FDD-ERR-03 | `docs/FDD.md` | Proposta | WEBHOOK_SECRET_REQUIRED, código citado na reunião; uso proposto | `TRANSCRICAO` | [09:28] Bruno |
 | FDD-ERR-04 | `docs/FDD.md` | Erro | WEBHOOK_PAYLOAD_TOO_LARGE (422), payload acima de 64KB | `TRANSCRICAO` | [09:24] Larissa |
-| FDD-ERR-05 | `docs/FDD.md` | Erro | WEBHOOK_DEAD_LETTER_NOT_FOUND e WEBHOOK_DEAD_LETTER_ALREADY_REPLAYED (propostos) | `TRANSCRICAO` | [09:35] Diego |
+| FDD-ERR-05 | `docs/FDD.md` | Proposta | WEBHOOK_DEAD_LETTER_NOT_FOUND (404): replay de item inexistente; código proposto | `TRANSCRICAO` | [09:35] Diego |
 | FDD-ERR-06 | `docs/FDD.md` | Erro | Classes WEBHOOK_* derivam de AppError/ConflictError/UnprocessableEntityError como InsufficientStockError | `CODIGO` | `src/shared/errors/http-errors.ts` |
 | FDD-ERR-07 | `docs/FDD.md` | Restrição | Error middleware existente já serializa os erros novos sem alteração | `CODIGO` | `src/middlewares/error.middleware.ts` |
 | FDD-RES-01 | `docs/FDD.md` | Resiliência | Envio fora da transação e em outro processo isola o cliente | `TRANSCRICAO` | [09:04] Bruno |
@@ -205,8 +236,6 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | FDD-ACE-02 | `docs/FDD.md` | Critério de aceite | Replay só ADMIN (403 para OPERATOR) | `TRANSCRICAO` | [09:36] Larissa |
 | FDD-ACE-03 | `docs/FDD.md` | Critério de aceite | Testes automatizados no padrão do diretório tests/ | `CODIGO` | `tests/orders.test.ts` |
 | FDD-ACE-04 | `docs/FDD.md` | Critério de aceite | Revisão de segurança concluída antes do deploy | `TRANSCRICAO` | [09:49] Sofia |
-| FDD-RISK-01 | `docs/FDD.md` | Risco | Proposta não validada (prefixo, rota de rotação, tabela de entregas, assinatura dupla): validar na sessão de revisão | `TRANSCRICAO` | [09:50] Larissa |
-| FDD-RISK-02 | `docs/FDD.md` | Risco | Prazo apertado para fim de novembro | `TRANSCRICAO` | [09:45] Marcos |
 | FDD-INT-01 | `docs/FDD.md` | Integração | changeStatus estendido com publishWebhookEvent dentro da transação | `CODIGO` | `src/modules/orders/order.service.ts` |
 | FDD-INT-02 | `docs/FDD.md` | Integração | Status aceitos no filtro vêm do enum OrderStatus; máquina de estados inalterada | `CODIGO` | `src/modules/orders/order.status.ts` |
 | FDD-INT-03 | `docs/FDD.md` | Integração | Novos modelos e migration ao lado da init | `CODIGO` | `prisma/schema.prisma` |
@@ -217,3 +246,51 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | FDD-INT-08 | `docs/FDD.md` | Integração | Schemas Zod passam por validate({ params, query, body }) | `CODIGO` | `src/middlewares/validate.middleware.ts` |
 | FDD-INT-09 | `docs/FDD.md` | Integração | PrismaClient próprio no processo do worker via createPrismaClient | `CODIGO` | `src/config/database.ts` |
 | FDD-INT-10 | `docs/FDD.md` | Integração | Script worker em package.json ao lado de dev e start | `TRANSCRICAO` | [09:11] Larissa |
+| FDD-ERR-08 | `docs/FDD.md` | Proposta | WEBHOOK_DEAD_LETTER_ALREADY_REPLAYED (409): replay repetido do mesmo item; código proposto | `TRANSCRICAO` | [09:18] Diego |
+| FDD-RISK-01 | `docs/FDD.md` | Risco | changeStatus mais pesado por mais uma escrita e payload gerado dentro da transação | `TRANSCRICAO` | [09:40] Bruno |
+| FDD-RISK-02 | `docs/FDD.md` | Risco | Evento duplicado chega ao cliente; X-Event-Id estável e documentação no portal | `TRANSCRICAO` | [09:26] Marcos |
+| FDD-RISK-03 | `docs/FDD.md` | Risco | Retry entrega eventos do mesmo pedido fora de ordem; sem garantia global | `TRANSCRICAO` | [09:14] Marcos |
+| FDD-RISK-04 | `docs/FDD.md` | Risco | Perda de ordenação ao escalar workers; particionar por order_id ou lock pessimista | `TRANSCRICAO` | [09:13] Diego |
+| FDD-RISK-05 | `docs/FDD.md` | Risco | Vazamento de secret; secret por endpoint, rotação 24h, redação em log e revisão de segurança | `TRANSCRICAO` | [09:22] Diego |
+| FDD-RISK-06 | `docs/FDD.md` | Proposta | Secret guardada de forma recuperável; cifragem em repouso não definida, ponto para a revisão da Sofia | `TRANSCRICAO` | [09:46] Sofia |
+| FDD-RISK-07 | `docs/FDD.md` | Risco | Outbox cresce sem arquivamento; índices em status e created_at | `TRANSCRICAO` | [09:08] Diego |
+| FDD-RISK-08 | `docs/FDD.md` | Proposta | Worker cai com evento em PROCESSING; reset de linhas antigas proposto | `TRANSCRICAO` | [09:08] Diego |
+| FDD-RISK-09 | `docs/FDD.md` | Risco | Cliente sobrecarregado por rajadas; sem rate limiting, observar e decidir depois | `TRANSCRICAO` | [09:39] Larissa |
+| FDD-RISK-10 | `docs/FDD.md` | Proposta | Bloqueio entre clientes por envio sequencial com timeout de 10s; opções propostas (concorrência limitada ou lote menor) | `TRANSCRICAO` | [09:42] Diego |
+| FDD-RISK-11 | `docs/FDD.md` | Risco | Prazo apertado para fim de novembro | `TRANSCRICAO` | [09:45] Marcos |
+| FDD-RISK-12 | `docs/FDD.md` | Risco | Propostas não validadas (prefixo, rota de rotação, tabela de entregas, assinatura dupla, WEBHOOK_INVALID_URL no service): validar na sessão de revisão | `TRANSCRICAO` | [09:50] Larissa |
+| FDD-OBJ-01 | `docs/FDD.md` | Objetivo | Atomicidade: nunca status alterado sem evento, nem evento sem status alterado | `TRANSCRICAO` | [09:40] Bruno |
+| FDD-OBJ-02 | `docs/FDD.md` | Objetivo | Entregar o evento em menos de 10s no caso normal, com polling de 2s | `TRANSCRICAO` | [09:02] Marcos |
+| FDD-OBJ-03 | `docs/FDD.md` | Objetivo | Isolar a mudança de status da disponibilidade do cliente | `TRANSCRICAO` | [09:04] Bruno |
+| FDD-OBJ-04 | `docs/FDD.md` | Objetivo | Garantia at-least-once com identificador único por evento | `TRANSCRICAO` | [09:25] Diego |
+| FDD-OBJ-05 | `docs/FDD.md` | Objetivo | Autenticar cada envio com HMAC-SHA256 e secret por endpoint | `TRANSCRICAO` | [09:22] Sofia |
+| FDD-OBJ-06 | `docs/FDD.md` | Objetivo | Recuperar-se de indisponibilidades de cerca de 15 horas por retry; depois DLQ e replay | `TRANSCRICAO` | [09:17] Diego |
+| FDD-OBJ-07 | `docs/FDD.md` | Objetivo | Módulo no padrão dos existentes, sem infraestrutura nova | `TRANSCRICAO` | [09:30] Larissa |
+| FDD-RES-04 | `docs/FDD.md` | Resiliência | Retry: backoff 1m/5m/30m/2h/12h | `TRANSCRICAO` | [09:17] Larissa |
+| FDD-RES-05 | `docs/FDD.md` | Resiliência | Falha permanente: DLQ em tabela separada e replay manual por ADMIN | `TRANSCRICAO` | [09:18] Diego |
+| FDD-RES-06 | `docs/FDD.md` | Resiliência | Atomicidade: outbox na mesma transação do status | `TRANSCRICAO` | [09:40] Bruno |
+| FDD-RES-07 | `docs/FDD.md` | Resiliência | Duplicidade: at-least-once com X-Event-Id estável entre retentativas e replays | `TRANSCRICAO` | [09:25] Diego |
+| FDD-RES-08 | `docs/FDD.md` | Resiliência | Ordenação por created_at com worker único; limitação conhecida | `TRANSCRICAO` | [09:13] Larissa |
+| FDD-RES-09 | `docs/FDD.md` | Proposta | Crash do worker: reset de linhas PROCESSING antigas para PENDING (60s, a confirmar) | `TRANSCRICAO` | [09:08] Diego |
+| FDD-RES-10 | `docs/FDD.md` | Resiliência | Encerramento: SIGINT e SIGTERM terminam o ciclo e desconectam o Prisma, como em server.ts | `CODIGO` | `src/server.ts` |
+| FDD-DEP-03 | `docs/FDD.md` | Dependência | Compatibilidade: só rotas novas; PATCH /orders/:id/status ganha escrita extra e novo modo de falha | `CODIGO` | `src/modules/orders/order.routes.ts` |
+| FDD-DEP-04 | `docs/FDD.md` | Dependência | Migration aditiva com 4 tabelas novas, sem alterar as existentes | `CODIGO` | `prisma/schema.prisma` |
+| FDD-DEP-05 | `docs/FDD.md` | Dependência | Worker é um segundo processo, mesma imagem e mesmas variáveis de ambiente | `TRANSCRICAO` | [09:11] Diego |
+| FDD-ACE-05 | `docs/FDD.md` | Critério de aceite | Mudança de status gera exatamente uma linha de outbox por webhook interessado, na mesma transação | `TRANSCRICAO` | [09:40] Bruno |
+| FDD-ACE-06 | `docs/FDD.md` | Critério de aceite | Falha forçada na outbox desfaz status, histórico e estoque | `TRANSCRICAO` | [09:40] Bruno |
+| FDD-ACE-07 | `docs/FDD.md` | Critério de aceite | Payload e headers do envio conforme 5.8; assinatura verificável | `TRANSCRICAO` | [09:44] Diego |
+| FDD-ACE-08 | `docs/FDD.md` | Critério de aceite | Rotação: 24h válidas as duas secrets, depois só a nova | `TRANSCRICAO` | [09:21] Sofia |
+| FDD-ACE-09 | `docs/FDD.md` | Critério de aceite | 2xx marca DELIVERED; falha reagenda; esgotada vai para a DLQ com motivo e timestamp | `TRANSCRICAO` | [09:18] Diego |
+| FDD-ACE-10 | `docs/FDD.md` | Critério de aceite | URL http:// rejeitada; payload acima de 64KB rejeitado | `TRANSCRICAO` | [09:23] Sofia |
+| FDD-ACE-11 | `docs/FDD.md` | Critério de aceite | GET /webhooks/:id/deliveries devolve no máximo 100 registros | `TRANSCRICAO` | [09:34] Marcos |
+| FDD-ACE-12 | `docs/FDD.md` | Critério de aceite | Worker roda por npm run worker em processo distinto e encerra limpo em SIGTERM | `TRANSCRICAO` | [09:11] Larissa |
+| FDD-PROP-01 | `docs/FDD.md` | Proposta | Nome publishWebhookEvent em webhook.publisher.ts (arquivo novo) | `TRANSCRICAO` | [09:41] Bruno |
+| FDD-PROP-02 | `docs/FDD.md` | Proposta | Secret só devolvida na criação e na rotação | `TRANSCRICAO` | [09:31] Marcos |
+| FDD-PROP-03 | `docs/FDD.md` | Proposta | Deliveries sem paginação, corpo da resposta truncado em 1KB | `TRANSCRICAO` | [09:34] Marcos |
+| FDD-PROP-04 | `docs/FDD.md` | Proposta | X-Timestamp em ISO 8601 | `TRANSCRICAO` | [09:44] Diego |
+| FDD-PROP-05 | `docs/FDD.md` | Proposta | Secret de 32 bytes aleatórios em hexadecimal | `TRANSCRICAO` | [09:46] Sofia |
+| FDD-PROP-06 | `docs/FDD.md` | Proposta | Secret armazenada de forma recuperável (HMAC exige a secret) | `TRANSCRICAO` | [09:20] Sofia |
+| FDD-PROP-07 | `docs/FDD.md` | Proposta | Eventos de webhook removido ou inativo marcados FAILED sem DLQ | `TRANSCRICAO` | [09:33] Bruno |
+| FDD-PROP-08 | `docs/FDD.md` | Proposta | Índice composto (status, nextAttemptAt) e events com mínimo de 1 item | `TRANSCRICAO` | [09:08] Diego |
+| FDD-PROP-09 | `docs/FDD.md` | Proposta | HTTPS aplicado no WebhookService com WEBHOOK_INVALID_URL; alternativa: regra no Zod com VALIDATION_ERROR | `TRANSCRICAO` | [09:23] Sofia |
+| FDD-PROP-10 | `docs/FDD.md` | Proposta | Logger filho do worker e nomes de eventos de log em snake_case (webhook_*) | `CODIGO` | `src/shared/logger/index.ts` |

@@ -1,6 +1,6 @@
 # ADR-003 — Retry com backoff exponencial e DLQ em tabela separada
 
-- **Status:** Aceito
+- **Status:** Aceito, com a contagem de tentativas sujeita a confirmação (ver Decisão e Q11 do [RFC](../RFC.md))
 - **Data:** reunião técnica de webhooks (quinta-feira, 09:00)
 
 ## Contexto

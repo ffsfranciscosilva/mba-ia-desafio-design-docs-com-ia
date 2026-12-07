@@ -39,7 +39,7 @@ A feature nasceu de um pedido formal de três clientes: Atlas Comercial, MaxDist
 | PRD-OBJ-01 | Notificar o cliente com rapidez suficiente para ser percebido como "tempo real" | Tempo entre a mudança de status e o envio da notificação ao cliente | **Menos de 10 segundos** no caso normal | [09:02 Marcos] |
 | PRD-OBJ-02 | Atender os três clientes que fizeram o pedido | Clientes com webhook de pedidos em uso, sem depender de consulta periódica a `GET /orders` | **3 de 3** (Atlas, MaxDistribuição, Nova Cargo) | **Derivada** de [09:00 Marcos]: a reunião não fixa essa meta; ela decorre do pedido formal dos três clientes |
 | PRD-OBJ-03 | Entregar no prazo combinado com o cliente | Feature disponível | **Fim de novembro**, estimativa de **3 sprints**, incluindo a revisão de segurança | [09:45 Marcos; 09:46 Larissa] |
-| PRD-OBJ-04 | Nunca perder uma mudança de status | Mudanças de status sem notificação correspondente (para webhooks interessados) | **Zero** | [09:40 Bruno: "Não pode ter caso de status mudar e evento não sair"] |
+| PRD-OBJ-04 | Nunca perder uma mudança de status | Mudanças de status sem notificação correspondente (para webhooks interessados) | **Zero** | **Derivada** de [09:40 Bruno: "Não pode ter caso de status mudar e evento não sair"]: a reunião não fixa um número; "zero" decorre da regra de que não pode haver status alterado sem evento |
 
 A reunião não definiu metas de taxa de sucesso de entrega nem de adoção após o lançamento. Elas não foram inventadas aqui; podem ser definidas depois de medir o uso [09:37 Larissa: "depois que a gente medir o impacto"].
 
@@ -57,15 +57,15 @@ A reunião não definiu metas de taxa de sucesso de entrega nem de adoção apó
 ### Fora de escopo
 Itens explicitamente descartados ou adiados na reunião:
 
-| Item | Situação | Origem |
-| --- | --- | --- |
-| Webhooks **de entrada** (clientes enviando para a plataforma) | Descartado | [09:02 Marcos] |
-| **E-mail** ao cliente quando o webhook falha repetidamente | Fora desta fase; talvez em uma próxima, depois de medir o impacto | [09:37 Larissa; 09:38 Marcos: "futuro"] |
-| **Limite de taxa** de envio por cliente | Adiado: "observar e decidir depois" | [09:38 Diego; 09:39 Larissa] |
-| **Dashboard visual** para o cliente | Fora; é projeto separado do time de frontend. Só endpoints | [09:40 Larissa] |
-| **Arquivamento** de eventos entregues após cerca de 30 dias | Fora desta feature | [09:08 Diego] |
-| **Escala com vários workers** e ordenação global | Problema futuro; hoje há ordenação apenas por pedido | [09:13 Diego; Larissa] |
-| Garantia de entrega **exactly-once** | Rejeitada por complexidade | [09:25 Diego] |
+| ID | Item | Situação | Origem |
+| --- | --- | --- | --- |
+| PRD-OOS-01 | Webhooks **de entrada** (clientes enviando para a plataforma) | Descartado | [09:02 Marcos] |
+| PRD-OOS-02 | **E-mail** ao cliente quando o webhook falha repetidamente | Fora desta fase; talvez em uma próxima, depois de medir o impacto | [09:37 Larissa; 09:38 Marcos: "futuro"] |
+| PRD-OOS-03 | **Limite de taxa** de envio por cliente | Adiado: "observar e decidir depois" | [09:38 Diego; 09:39 Larissa] |
+| PRD-OOS-04 | **Dashboard visual** para o cliente | Fora; é projeto separado do time de frontend. Só endpoints | [09:40 Larissa] |
+| PRD-OOS-05 | **Arquivamento** de eventos entregues após cerca de 30 dias | Fora desta feature | [09:08 Diego] |
+| PRD-OOS-06 | **Escala com vários workers** e ordenação global | Problema futuro; hoje há ordenação apenas por pedido | [09:13 Diego; Larissa] |
+| PRD-OOS-07 | Garantia de entrega **exactly-once** | Rejeitada por complexidade | [09:25 Diego] |
 
 ## 6. Requisitos funcionais
 
@@ -76,16 +76,16 @@ Itens explicitamente descartados ou adiados na reunião:
 | PRD-FR-03 | O cliente pode **remover** um webhook. | [09:33 Bruno] |
 | PRD-FR-04 | O cliente pode **listar** os webhooks de um customer. | [09:33 Bruno] |
 | PRD-FR-05 | Cada webhook **escolhe os status** que quer ouvir, e só mudanças para esses status geram notificação. | [09:33 Marcos; 09:34 Bruno] |
-| PRD-FR-06 | Toda **mudança de status** de pedido gera a notificação do evento `order.status_changed` para os webhooks interessados, com os dados básicos do pedido, sem a lista de itens. | [09:43 Diego] |
+| PRD-FR-06 | Toda **mudança de status** de pedido gera a notificação de mudança de status do pedido para os webhooks interessados, com os dados básicos do pedido, sem a lista de itens. | [09:43 Diego] |
 | PRD-FR-07 | A notificação é **assinada** (HMAC-SHA256) com uma secret **única por webhook**, para o cliente validar origem e integridade. | [09:20–09:22 Sofia] |
 | PRD-FR-08 | O cliente pode **trocar a secret** pela API; a antiga continua válida por **24 horas**. | [09:21 Sofia; 09:22 Sofia] |
-| PRD-FR-09 | Quando a entrega falha, a plataforma **tenta de novo** até 5 vezes após o envio inicial, com intervalos crescentes (1 min, 5 min, 30 min, 2 h, 12 h). | [09:16–09:17] |
+| PRD-FR-09 | Quando a entrega falha, a plataforma **tenta de novo** até 5 vezes após o envio inicial, com intervalos crescentes (1 min, 5 min, 30 min, 2 h, 12 h). **Leitura a confirmar:** a reunião diz "5 tentativas" e "total 5 tentativas"; a conta dos intervalos (cerca de 15 horas) leva a envio inicial mais 5 reenvios (ver Q11 do RFC e ADR-003). | [09:16–09:17; 09:48] |
 | PRD-FR-10 | Esgotadas as tentativas, a notificação é **guardada** (com conteúdo, motivo e horário da falha) em vez de descartada. | [09:18 Diego] |
 | PRD-FR-11 | Um **administrador** pode reprocessar uma notificação guardada; a plataforma registra **quem** fez. Perfis sem a role ADMIN não têm acesso. | [09:18 Diego; 09:36 Sofia; Larissa] |
 | PRD-FR-12 | O cliente pode **consultar as últimas 100 entregas** de um webhook, com sucesso ou falha, conteúdo enviado, resposta e tempo de resposta. | [09:34 Marcos] |
 | PRD-FR-13 | Cada notificação tem um **identificador único de evento**, para o cliente identificar e ignorar repetições. | [09:25 Diego] |
 | PRD-FR-14 | A **mudança de status e o registro do evento são atômicos**: se o registro do evento falha, a mudança de status não acontece. | [09:40 Bruno; 09:41 Diego] |
-| PRD-FR-15 | O cadastro de webhooks é feito por usuário autenticado de **qualquer role**; o `customer_id` é informado na requisição e não vem do JWT. | [09:32 Larissa; 09:36 Marcos; 09:37 Sofia] |
+| PRD-FR-15 | O cadastro de webhooks é feito por usuário autenticado de **qualquer role**; o identificador do cliente é informado na requisição e não vem do JWT. | [09:32 Larissa; 09:36 Marcos; 09:37 Sofia] |
 
 ## 7. Requisitos não funcionais
 
@@ -109,7 +109,7 @@ Itens explicitamente descartados ou adiados na reunião:
 | Decisão (em linguagem de produto) | Trade-off aceito | ADR |
 | --- | --- | --- |
 | O evento é registrado junto com a mudança de status, e outro processo o envia depois | Ganha consistência e isolamento; aceita uma espera de até 2 segundos | [ADR-001](adrs/ADR-001-outbox-transacional-no-mysql.md), [ADR-002](adrs/ADR-002-worker-separado-com-polling.md) |
-| Cinco reenvios ao longo de cerca de 15 horas, depois guarda e reprocessamento manual | Cobre quedas longas; um cliente fora do ar por mais tempo depende de ação do administrador | [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) |
+| Cinco reenvios ao longo de cerca de 15 horas (contagem a confirmar, ver PRD-FR-09), depois guarda e reprocessamento manual | Cobre quedas longas; um cliente fora do ar por mais tempo depende de ação do administrador | [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) |
 | Assinatura com secret própria por webhook e troca com 24h de convivência | Mais segurança; o cliente precisa implementar a verificação | [ADR-004](adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md) |
 | Entrega *at-least-once* | Simples e padrão de mercado; repete notificações e transfere a deduplicação ao cliente, o que deve ser destacado no portal | [ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
 | Reuso dos padrões do projeto | Menos risco e menos prazo; sem tecnologias novas | [ADR-006](adrs/ADR-006-reuso-dos-padroes-do-projeto.md) |
@@ -129,15 +129,16 @@ Itens explicitamente descartados ou adiados na reunião:
 
 Probabilidade e impacto abaixo são **avaliações de quem elabora o PRD**, não foram discutidos na reunião. Os fatos que as embasam estão referenciados.
 
-| Risco | Probabilidade | Impacto | Mitigação |
-| --- | --- | --- | --- |
-| **Prazo:** 3 sprints para atender a data da Atlas, com revisão de segurança no fim [09:46–09:47] | Média | Alto (a Atlas pode migrar para o concorrente [09:00]) | Escopo limitado ao fechado na reunião; revisão de segurança agendada com antecedência [09:49 Sofia]; Marcos confirma o prazo com a Atlas [09:47]. |
-| **Notificações repetidas** não tratadas pelo cliente: duplicam ações nos sistemas dele | Média | Médio | Identificador único por evento; documentação destacada no portal [09:26 Marcos]. |
-| **Ordem de chegada** diferente da ordem das mudanças em um mesmo pedido (retries, ou futura escala) | Baixa a média | Médio | Limitação documentada [09:13 Larissa]; clientes só pediram saber se o pedido mudou, não ordenação global [09:14 Marcos]. |
-| **Vazamento de secret** por um cliente (já ocorreu uma vez [09:22 Diego]) | Média | Alto | Secret única por webhook, troca com 24h de convivência, revisão de segurança [09:21–09:22; 09:46]. |
-| **Rajadas de notificações** para um mesmo cliente, sem limite de taxa [09:38 Diego] | Baixa | Médio | Observar após o lançamento e decidir depois [09:39 Larissa]. |
-| **Cliente fora do ar por mais de cerca de 15 horas** | Baixa | Médio | Notificações guardadas e reprocessamento manual por administrador [09:18; 09:36]. |
-| **Tabela de eventos crescendo** sem arquivamento | Média, a longo prazo | Baixo a médio | Arquivamento é tema de uma feature futura [09:08 Diego]; reavaliar depois do lançamento. |
+| ID | Risco | Probabilidade
+| --- | --- | --- | --- | --- |
+| PRD-RISK-01 | **Prazo:** 3 sprints para atender a data da Atlas, com revisão de segurança no fim [09:46–09:47] | Média | Alto (a Atlas pode migrar para o concorrente [09:00]) | Escopo limitado ao fechado na reunião; revisão de segurança agendada com antecedência [09:49 Sofia]; Marcos confirma o prazo com a Atlas [09:47]. |
+| PRD-RISK-02 | **Notificações repetidas** não tratadas pelo cliente: duplicam ações nos sistemas dele | Média | Médio | Identificador único por evento; documentação destacada no portal [09:26 Marcos]. |
+| PRD-RISK-03 | **Ordem de chegada** diferente da ordem das mudanças em um mesmo pedido (retries, ou futura escala) | Baixa a média | Médio | Limitação documentada [09:13 Larissa]; clientes só pediram saber se o pedido mudou, não ordenação global [09:14 Marcos]. |
+| PRD-RISK-04 | **Vazamento de secret** por um cliente (já ocorreu uma vez [09:22 Diego]) | Média | Alto | Secret única por webhook, troca com 24h de convivência, revisão de segurança [09:21–09:22; 09:46]. |
+| PRD-RISK-05 | **Rajadas de notificações** para um mesmo cliente, sem limite de taxa [09:38 Diego] | Baixa | Médio | Observar após o lançamento e decidir depois [09:39 Larissa]. |
+| PRD-RISK-06 | **Cliente fora do ar por mais de cerca de 15 horas** | Baixa | Médio | Notificações guardadas e reprocessamento manual por administrador [09:18; 09:36]. |
+| PRD-RISK-07 | **Tabela de eventos crescendo** sem arquivamento | Média, a longo prazo | Baixo a médio | Arquivamento é tema de uma feature futura [09:08 Diego]; reavaliar depois do lançamento. |
+| PRD-RISK-08 | **Cliente lento atrasa outros clientes:** o envio é feito em sequência, com limite de 10 segundos por cliente [09:42 Diego]; um cliente que não responde pode empurrar a notificação dos demais para além de 10 segundos | Baixa a média | Médio | A meta de 10 segundos vale "no caso normal" [09:02 Marcos]. Opções técnicas em análise (FDD, risco FDD-RISK-10); a reunião não decidiu. |
 
 ## 11. Critérios de aceitação
 
@@ -158,7 +159,7 @@ Os critérios técnicos detalhados estão no [FDD](FDD.md), seção "Critérios 
 
 ## 12. Estratégia de testes e validação
 
-A reunião não definiu uma estratégia de testes formal. O que consta: testes ponta a ponta fazem parte da integração com o serviço de pedidos [09:46 Larissa]. A estratégia abaixo é uma **proposta** de quem elabora o PRD, alinhada ao que o projeto já faz (testes automatizados em `tests/`).
+A reunião não definiu uma estratégia de testes formal. O que consta: testes ponta a ponta fazem parte da integração com o serviço de pedidos [09:46 Larissa]. A estratégia abaixo é uma **proposta** de quem elabora o PRD, alinhada ao que o projeto já faz (testes automatizados já presentes no repositório).
 
 - **Testes automatizados de comportamento:** cada critério de aceitação acima vira ao menos um cenário, incluindo o caso de falha que desfaz a mudança de status e o de reenvio até a DLQ.
 - **Testes ponta a ponta:** mudança de status de pedido até a chegada ao receptor simulado, medindo o tempo contra a meta de 10 segundos.

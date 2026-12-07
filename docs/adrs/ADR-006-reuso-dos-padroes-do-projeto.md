@@ -12,7 +12,7 @@ A codebase tem convenções claras: cada domínio é um módulo em `src/modules/
 Reuso máximo do que já existe:
 
 - **Módulo** `src/modules/webhooks`, com controller, service, repository, routes e schemas, como `src/modules/orders` e os demais.
-- **Entry-point do worker** `src/worker.ts`, com a lógica em `webhook.worker.ts` ou `webhook.processor.ts` dentro do módulo (nome não fechado na reunião). Ver [ADR-002](ADR-002-worker-separado-com-polling.md).
+- **Entry-point do worker** nos moldes de `src/server.ts`, conforme o [ADR-002](ADR-002-worker-separado-com-polling.md), que também registra o `PrismaClient` próprio do processo e a escolha ainda aberta do nome do processador.
 - **Erros** com `AppError` e classes específicas, com prefixo `WEBHOOK_` nos códigos, por exemplo `WEBHOOK_NOT_FOUND`, `WEBHOOK_INVALID_URL` e `WEBHOOK_SECRET_REQUIRED` (exemplos citados na reunião, seguidos de "etc"). Seguem o padrão de `src/shared/errors/http-errors.ts`.
 - **Middleware de erro** `src/middlewares/error.middleware.ts`, sem alterações: já trata `AppError`, Zod e Prisma.
 - **Logger** Pino, sem nenhuma biblioteca nova.
@@ -20,7 +20,6 @@ Reuso máximo do que já existe:
 - **Autorização** com `authenticate` e `requireRole` de `src/middlewares/auth.middleware.ts`.
 - **Chaves primárias UUID** nas novas tabelas, como no resto do projeto.
 - **Integração no pedido** por uma função `publishWebhookEvent(tx, order, fromStatus, toStatus)` que recebe o client da transação corrente, chamada de dentro de `OrderService.changeStatus`, sem injetar um repository inteiro no `OrderService`.
-- **PrismaClient** próprio no processo do worker, com a mesma `DATABASE_URL`.
 
 ## Alternativas Consideradas
 
@@ -36,7 +35,6 @@ Reuso máximo do que já existe:
 
 ### Negativas
 - O `OrderService` passa a depender de uma função do módulo de webhooks, criando acoplamento entre os dois módulos.
-- O worker não reaproveita o `PrismaClient` da API, pois roda em outro processo.
 - Não há código de métricas ou tracing no projeto, só Pino; qualquer observabilidade além de logs não está coberta por este reuso e não foi discutida na reunião.
 
 ## Referências

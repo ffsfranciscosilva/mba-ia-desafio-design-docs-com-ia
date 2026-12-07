@@ -6,13 +6,13 @@
 | --- | --- |
 | **Autor** | Larissa (Tech Lead), que assumiu abrir o documento de design em [09:50] |
 | **Status** | Em revisão |
-| **Data** | Não informada na transcrição (reunião de quinta-feira, 09:00 a 09:53) |
+| **Data** | 2026-12-07 (submissão do RFC). A transcrição informa apenas "quinta-feira, 09:00" para a reunião, sem data |
 | **Revisores** | Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Segurança) |
 | **Revisão técnica prevista** | Sessão de Larissa com Bruno e Diego antes de codar [09:50]; revisão de segurança da Sofia, com ao menos 2 dias úteis, antes do deploy [09:46] |
 
 ## 2. Resumo executivo (TL;DR)
 
-Propomos notificar clientes B2B por webhook sempre que o status de um pedido mudar. Em vez de chamar o cliente de dentro do `changeStatus`, gravamos o evento numa tabela **outbox no MySQL**, na mesma transação da mudança de status. Um **worker em processo separado** lê a outbox por polling a cada 2 segundos e envia o HTTP assinado com **HMAC-SHA256**. Falhas são reenviadas com **backoff exponencial (5 reenvios, após o envio inicial)** e, esgotadas, vão para uma **DLQ** com replay manual por ADMIN. A garantia é **at-least-once**, com `X-Event-Id` para deduplicação no cliente. Tudo reaproveita os padrões do projeto e não adiciona infraestrutura nova. Estimativa: 3 sprints, incluindo a revisão de segurança [09:46].
+Propomos notificar clientes B2B por webhook sempre que o status de um pedido mudar. Em vez de chamar o cliente de dentro do `changeStatus`, gravamos o evento numa tabela **outbox no MySQL**, na mesma transação da mudança de status. Um **worker em processo separado** lê a outbox por polling a cada 2 segundos e envia o HTTP assinado com **HMAC-SHA256**. Falhas são reenviadas com **backoff exponencial (5 reenvios após o envio inicial; leitura a confirmar, ver Q11)** e, esgotadas, vão para uma **DLQ** com replay manual por ADMIN. A garantia é **at-least-once**, com `X-Event-Id` para deduplicação no cliente. Tudo reaproveita os padrões do projeto e não adiciona infraestrutura nova. Estimativa: 3 sprints, incluindo a revisão de segurança [09:46].
 
 ## 3. Contexto e problema
 
@@ -42,7 +42,7 @@ Os blocos da proposta, cada um com sua decisão registrada:
 - **Outbox transacional no MySQL.** O evento nasce na mesma transação da mudança de status, então não existe status alterado sem evento, nem o inverso. Se nenhum webhook do customer quer aquele status, nada é gravado ([ADR-001](adrs/ADR-001-outbox-transacional-no-mysql.md)).
 - **Payload em snapshot.** O evento é gravado já renderizado, refletindo o pedido no momento da mudança ([ADR-007](adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md)).
 - **Worker separado com polling de 2s**, em nova entry-point `src/worker.ts` (`npm run worker`), seguindo o modelo de `src/server.ts`. Ordenação garantida só por `order_id` e só com um worker ([ADR-002](adrs/ADR-002-worker-separado-com-polling.md)).
-- **Retry e DLQ.** Cinco reenvios após o envio inicial, nos intervalos 1m, 5m, 30m, 2h e 12h (leitura de "5 tentativas" detalhada no ADR-003), depois DLQ em tabela própria. O replay é manual por endpoint ADMIN, que registra quem o executou ([ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md)).
+- **Retry e DLQ.** Backoff exponencial e, esgotado, DLQ em tabela própria com replay manual por ADMIN ([ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md)). A contagem de tentativas depende de confirmação (Q11).
 - **Segurança de envio.** HMAC-SHA256 sobre o corpo, secret única por endpoint, rotação com 24h de convivência ([ADR-004](adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md)). A URL deve ser HTTPS [09:23 Sofia].
 - **Semântica de entrega.** At-least-once, com `X-Event-Id` para o cliente deduplicar ([ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md)).
 - **Reuso do projeto.** Módulo `src/modules/webhooks`, `AppError`, códigos `WEBHOOK_*`, Pino, error middleware e Zod ([ADR-006](adrs/ADR-006-reuso-dos-padroes-do-projeto.md)).
@@ -53,34 +53,36 @@ Os blocos da proposta, cada um com sua decisão registrada:
 
 ## 5. Alternativas consideradas
 
-| Alternativa | Por que foi descartada (trade-off) |
-| --- | --- |
-| **Disparo HTTP síncrono dentro do `changeStatus`** | Simples, mas um cliente lento trava mudanças de status de outros pedidos, e cliente fora do ar não pode causar rollback da mudança de status [09:04 Bruno; 09:06 Diego]. |
-| **Redis Streams ou Redis Cluster como fila** | Entrega assíncrona, mas exige infraestrutura nova para um time pequeno. Considerado overengineering [09:07 Larissa e Diego]. |
-| **Trigger/listener no banco para acordar o worker** | Seria mais reativo, mas o MySQL não tem NOTIFY/LISTEN. Triggers só executam SQL e não avisam processo externo [09:09 Diego]. Polling de 2s cumpre o limite de 10s. |
-| **Retry indefinido ou apenas 3 tentativas** | Indefinido deixa eventos pendurados se o cliente sumir. Três cobre pouco: cerca de 30 minutos, e já houve cliente com 2 horas de indisponibilidade [09:15–09:16 Diego]. |
-| **Exactly-once** | Exigiria coordenação dos dois lados e muito mais complexidade. Optamos por at-least-once com deduplicação no cliente, como Stripe e GitHub [09:25 Diego]. |
-| **Secret global da plataforma** | Um vazamento comprometeria todos os clientes. A secret é por endpoint [09:21 Sofia]. |
+| ID | Alternativa | Por que foi descartada (trade-off) |
+| --- | --- | --- |
+| RFC-ALT-01 | **Disparo HTTP síncrono dentro do `changeStatus`** | Simples, mas um cliente lento trava mudanças de status de outros pedidos, e cliente fora do ar não pode causar rollback da mudança de status [09:04 Bruno; 09:06 Diego]. |
+| RFC-ALT-02 | **Redis Streams ou Redis Cluster como fila** | Entrega assíncrona, mas exige infraestrutura nova para um time pequeno. Considerado overengineering [09:07 Larissa e Diego]. |
+| RFC-ALT-03 | **Trigger/listener no banco para acordar o worker** | Seria mais reativo, mas o MySQL não tem NOTIFY/LISTEN. Triggers só executam SQL e não avisam processo externo [09:09 Diego]. Polling de 2s cumpre o limite de 10s. |
+| RFC-ALT-04 | **Retry indefinido ou apenas 3 tentativas** | Indefinido deixa eventos pendurados se o cliente sumir. Três cobre pouco: cerca de 30 minutos, e já houve cliente com 2 horas de indisponibilidade [09:15–09:16 Diego]. |
+| RFC-ALT-05 | **Exactly-once** | Exigiria coordenação dos dois lados e muito mais complexidade. Optamos por at-least-once com deduplicação no cliente, como Stripe e GitHub [09:25 Diego]. |
+| RFC-ALT-06 | **Secret global da plataforma** | Um vazamento comprometeria todos os clientes. A secret é por endpoint [09:21 Sofia]. |
 
 ## 6. Questões em aberto
 
 **Levantadas na reunião e não decididas ou adiadas**
 
-1. **Rate limiting de envio por cliente.** Com 50 pedidos mudando de status em um minuto, o cliente recebe 50 chamadas. "Observar e decidir depois" [09:38–09:39 Diego, Larissa].
-2. **Ordenação e escala com múltiplos workers.** Hoje só há garantia por `order_id` com um worker. Para escalar, as opções citadas são particionar por `order_id` ou lock pessimista, sem decisão [09:12–09:13 Diego].
-3. **Arquivamento de eventos entregues** (cerca de 30 dias). Mencionado como "fora do escopo dessa feature" [09:08 Diego]; falta definir quando e como.
-4. **Aviso ao cliente por e-mail após falhas repetidas.** Adiado para uma próxima fase, depois de medir o impacto [09:37 Larissa].
-5. **Nome do arquivo do processador do worker.** `webhook.worker.ts` ou `webhook.processor.ts` [09:28 Bruno]. Sem decisão registrada.
-6. **Endurecimento de permissões do CRUD.** Por ora qualquer role autenticada pode gerenciar webhooks; "mais pra frente" pode endurecer [09:37 Sofia].
+1. `RFC-Q-01` **Rate limiting de envio por cliente.** Com 50 pedidos mudando de status em um minuto, o cliente recebe 50 chamadas. "Observar e decidir depois" [09:38–09:39 Diego, Larissa].
+2. `RFC-Q-02` **Ordenação e escala com múltiplos workers.** Hoje só há garantia por `order_id` com um worker. Para escalar, as opções citadas são particionar por `order_id` ou lock pessimista, sem decisão [09:12–09:13 Diego].
+3. `RFC-Q-03` **Arquivamento de eventos entregues** (cerca de 30 dias). Mencionado como "fora do escopo dessa feature" [09:08 Diego]; falta definir quando e como.
+4. `RFC-Q-04` **Aviso ao cliente por e-mail após falhas repetidas.** Adiado para uma próxima fase, depois de medir o impacto [09:37 Larissa].
+5. `RFC-Q-05` **Nome do arquivo do processador do worker.** `webhook.worker.ts` ou `webhook.processor.ts` [09:28 Bruno]. Sem decisão registrada.
+6. `RFC-Q-06` **Endurecimento de permissões do CRUD.** Por ora qualquer role autenticada pode gerenciar webhooks; "mais pra frente" pode endurecer [09:37 Sofia].
 
 **Lacunas identificadas na análise (não discutidas na reunião)**
 
-7. **Evento na criação do pedido.** `OrderService.create` grava o pedido já como `PENDING`, sem passar por `changeStatus` (`src/modules/orders/order.service.ts`). A reunião definiu o gancho apenas no `changeStatus` [09:40 Bruno]; não está definido se a criação deve gerar evento.
-8. **Detalhes da assinatura e da secret.** Formato de `X-Signature`, armazenamento da secret em repouso e comportamento da assinatura durante as 24h de convivência não foram definidos.
-9. **Recuperação de eventos presos em "processando"** após queda do worker e tamanho do lote de leitura: não definidos.
-10. **Observabilidade.** O projeto tem apenas Pino. Métricas e tracing não foram discutidos na reunião.
+7. `RFC-Q-07` **Evento na criação do pedido.** `OrderService.create` grava o pedido já como `PENDING`, sem passar por `changeStatus` (`src/modules/orders/order.service.ts`). A reunião definiu o gancho apenas no `changeStatus` [09:40 Bruno]; não está definido se a criação deve gerar evento.
+8. `RFC-Q-08` **Detalhes da assinatura e da secret.** Formato de `X-Signature`, armazenamento da secret em repouso e comportamento da assinatura durante as 24h de convivência não foram definidos.
+9. `RFC-Q-09` **Recuperação de eventos presos em "processando"** após queda do worker e tamanho do lote de leitura: não definidos.
+10. `RFC-Q-10` **Observabilidade.** O projeto tem apenas Pino. Métricas e tracing não foram discutidos na reunião.
 
-Os itens 7 a 10 serão tratados como propostas explícitas no FDD, até confirmação dos revisores.
+11. `RFC-Q-11` **Contagem de "5 tentativas".** A reunião diz "Decidido: 5 tentativas, backoff 1m/5m/30m/2h/12h" [09:17 Larissa] e "total 5 tentativas" [09:48 Larissa], e fala em "quase 15 horas entre primeira falha e última tentativa" [09:17 Diego]. Os cinco intervalos somam 14h36m, o que exige o envio inicial mais 5 reenvios (6 envios). Com 5 envios no total só haveria 4 intervalos (2h36m). A proposta adota a primeira leitura ([ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md), FDD 4.3); Larissa e Diego precisam confirmar. Se a leitura mudar, ADR-003, PRD-FR-09 e FDD 4.3 mudam junto.
+
+Os itens 7 a 11 serão tratados como propostas explícitas no FDD, até confirmação dos revisores.
 
 ## 7. Impacto e riscos
 
@@ -92,16 +94,17 @@ Os itens 7 a 10 serão tratados como propostas explícitas no FDD, até confirma
 
 **Riscos**
 
-| Risco | Mitigação / observação |
-| --- | --- |
-| Prazo: a Atlas quer entrega até o fim de novembro [09:45 Marcos]. Estimativa de 3 sprints [09:46 Larissa] | Revisão de segurança já reservada (2 dias úteis) [09:46 Sofia]. Sem folga explícita; o risco é da estimativa. |
-| Latência: polling de 2s mais envio, contra o limite de 10s [09:02 Marcos] | Aceita pela equipe [09:10 Larissa]. Timeout de envio de 10s [09:42 Diego] é uma falha por tentativa, não um teto de entrega. |
-| Transação do `changeStatus` fica mais pesada | Mantida mínima: uma escrita a mais, sem chamada externa. |
-| Entregas duplicadas | Esperadas por desenho. Exige documentação destacada no portal de desenvolvedores [09:26 Marcos]. |
-| Perda de ordenação ao escalar workers | Limitação conhecida e documentada [09:13 Larissa]. |
-| Vazamento de secret por cliente | Secret por endpoint, rotação com 24h de convivência [09:21–09:22 Sofia, Diego]. |
-| Crescimento da outbox sem arquivamento | Índices em status e `created_at` [09:08 Diego]. Arquivamento fora do escopo. |
-| Replay indevido da DLQ | Role ADMIN com `requireRole` e log de quem executou [09:36 Sofia, Larissa]. |
+| ID | Risco | Mitigação / observação |
+| --- | --- | --- |
+| RFC-RISK-01 | Prazo: a Atlas quer entrega até o fim de novembro [09:45 Marcos]. Estimativa de 3 sprints [09:46 Larissa] | Revisão de segurança já reservada (2 dias úteis) [09:46 Sofia]. Sem folga explícita; o risco é da estimativa. |
+| RFC-RISK-02 | Latência: polling de 2s mais envio, contra o limite de 10s [09:02 Marcos] | Aceita pela equipe [09:10 Larissa]. Timeout de envio de 10s [09:42 Diego] é uma falha por tentativa, não um teto de entrega. |
+| RFC-RISK-03 | Transação do `changeStatus` fica mais pesada | Mantida mínima: uma escrita a mais, sem chamada externa. |
+| RFC-RISK-04 | Entregas duplicadas | Esperadas por desenho. Exige documentação destacada no portal de desenvolvedores [09:26 Marcos]. |
+| RFC-RISK-05 | Perda de ordenação ao escalar workers | Limitação conhecida e documentada [09:13 Larissa]. |
+| RFC-RISK-06 | Vazamento de secret por cliente | Secret por endpoint, rotação com 24h de convivência [09:21–09:22 Sofia, Diego]. |
+| RFC-RISK-07 | Crescimento da outbox sem arquivamento | Índices em status e `created_at` [09:08 Diego]. Arquivamento fora do escopo. |
+| RFC-RISK-08 | Replay indevido da DLQ | Role ADMIN com `requireRole` e log de quem executou [09:36 Sofia, Larissa]. |
+| RFC-RISK-09 | Bloqueio entre clientes: o worker envia em sequência, com timeout de 10s por chamada; um endpoint sem resposta atrasa os demais e pode estourar a meta de 10s [09:42 Diego] | Não definido na reunião. Opções propostas no FDD (risco FDD-RISK-10): concorrência limitada entre webhooks diferentes ou lote menor. Meta vale "no caso normal" [09:02 Marcos]. |
 
 ## 8. Decisões relacionadas
 
