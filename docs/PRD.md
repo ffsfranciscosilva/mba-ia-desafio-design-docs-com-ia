@@ -79,7 +79,7 @@ Itens explicitamente descartados ou adiados na reunião:
 | PRD-FR-06 | Toda **mudança de status** de pedido gera a notificação do evento `order.status_changed` para os webhooks interessados, com os dados básicos do pedido, sem a lista de itens. | [09:43 Diego] |
 | PRD-FR-07 | A notificação é **assinada** (HMAC-SHA256) com uma secret **única por webhook**, para o cliente validar origem e integridade. | [09:20–09:22 Sofia] |
 | PRD-FR-08 | O cliente pode **trocar a secret** pela API; a antiga continua válida por **24 horas**. | [09:21 Sofia; 09:22 Sofia] |
-| PRD-FR-09 | Quando a entrega falha, a plataforma **tenta de novo** até 5 vezes com intervalos crescentes (1 min, 5 min, 30 min, 2 h, 12 h). | [09:16–09:17] |
+| PRD-FR-09 | Quando a entrega falha, a plataforma **tenta de novo** até 5 vezes após o envio inicial, com intervalos crescentes (1 min, 5 min, 30 min, 2 h, 12 h). | [09:16–09:17] |
 | PRD-FR-10 | Esgotadas as tentativas, a notificação é **guardada** (com conteúdo, motivo e horário da falha) em vez de descartada. | [09:18 Diego] |
 | PRD-FR-11 | Um **administrador** pode reprocessar uma notificação guardada; a plataforma registra **quem** fez. Perfis sem a role ADMIN não têm acesso. | [09:18 Diego; 09:36 Sofia; Larissa] |
 | PRD-FR-12 | O cliente pode **consultar as últimas 100 entregas** de um webhook, com sucesso ou falha, conteúdo enviado, resposta e tempo de resposta. | [09:34 Marcos] |
@@ -109,7 +109,7 @@ Itens explicitamente descartados ou adiados na reunião:
 | Decisão (em linguagem de produto) | Trade-off aceito | ADR |
 | --- | --- | --- |
 | O evento é registrado junto com a mudança de status, e outro processo o envia depois | Ganha consistência e isolamento; aceita uma espera de até 2 segundos | [ADR-001](adrs/ADR-001-outbox-transacional-no-mysql.md), [ADR-002](adrs/ADR-002-worker-separado-com-polling.md) |
-| Cinco tentativas ao longo de cerca de 15 horas, depois guarda e reprocessamento manual | Cobre quedas longas; um cliente fora do ar por mais tempo depende de ação do administrador | [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) |
+| Cinco reenvios ao longo de cerca de 15 horas, depois guarda e reprocessamento manual | Cobre quedas longas; um cliente fora do ar por mais tempo depende de ação do administrador | [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) |
 | Assinatura com secret própria por webhook e troca com 24h de convivência | Mais segurança; o cliente precisa implementar a verificação | [ADR-004](adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md) |
 | Entrega *at-least-once* | Simples e padrão de mercado; repete notificações e transfere a deduplicação ao cliente, o que deve ser destacado no portal | [ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
 | Reuso dos padrões do projeto | Menos risco e menos prazo; sem tecnologias novas | [ADR-006](adrs/ADR-006-reuso-dos-padroes-do-projeto.md) |

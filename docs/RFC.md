@@ -12,7 +12,7 @@
 
 ## 2. Resumo executivo (TL;DR)
 
-Propomos notificar clientes B2B por webhook sempre que o status de um pedido mudar. Em vez de chamar o cliente de dentro do `changeStatus`, gravamos o evento numa tabela **outbox no MySQL**, na mesma transação da mudança de status. Um **worker em processo separado** lê a outbox por polling a cada 2 segundos e envia o HTTP assinado com **HMAC-SHA256**. Falhas são reenviadas com **backoff exponencial (5 tentativas)** e, esgotadas, vão para uma **DLQ** com replay manual por ADMIN. A garantia é **at-least-once**, com `X-Event-Id` para deduplicação no cliente. Tudo reaproveita os padrões do projeto e não adiciona infraestrutura nova. Estimativa: 3 sprints, incluindo a revisão de segurança [09:46].
+Propomos notificar clientes B2B por webhook sempre que o status de um pedido mudar. Em vez de chamar o cliente de dentro do `changeStatus`, gravamos o evento numa tabela **outbox no MySQL**, na mesma transação da mudança de status. Um **worker em processo separado** lê a outbox por polling a cada 2 segundos e envia o HTTP assinado com **HMAC-SHA256**. Falhas são reenviadas com **backoff exponencial (5 reenvios, após o envio inicial)** e, esgotadas, vão para uma **DLQ** com replay manual por ADMIN. A garantia é **at-least-once**, com `X-Event-Id` para deduplicação no cliente. Tudo reaproveita os padrões do projeto e não adiciona infraestrutura nova. Estimativa: 3 sprints, incluindo a revisão de segurança [09:46].
 
 ## 3. Contexto e problema
 
@@ -42,7 +42,7 @@ Os blocos da proposta, cada um com sua decisão registrada:
 - **Outbox transacional no MySQL.** O evento nasce na mesma transação da mudança de status, então não existe status alterado sem evento, nem o inverso. Se nenhum webhook do customer quer aquele status, nada é gravado ([ADR-001](adrs/ADR-001-outbox-transacional-no-mysql.md)).
 - **Payload em snapshot.** O evento é gravado já renderizado, refletindo o pedido no momento da mudança ([ADR-007](adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md)).
 - **Worker separado com polling de 2s**, em nova entry-point `src/worker.ts` (`npm run worker`), seguindo o modelo de `src/server.ts`. Ordenação garantida só por `order_id` e só com um worker ([ADR-002](adrs/ADR-002-worker-separado-com-polling.md)).
-- **Retry e DLQ.** Cinco tentativas (1m, 5m, 30m, 2h, 12h), depois DLQ em tabela própria. O replay é manual por endpoint ADMIN, que registra quem o executou ([ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md)).
+- **Retry e DLQ.** Cinco reenvios após o envio inicial, nos intervalos 1m, 5m, 30m, 2h e 12h (leitura de "5 tentativas" detalhada no ADR-003), depois DLQ em tabela própria. O replay é manual por endpoint ADMIN, que registra quem o executou ([ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md)).
 - **Segurança de envio.** HMAC-SHA256 sobre o corpo, secret única por endpoint, rotação com 24h de convivência ([ADR-004](adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md)). A URL deve ser HTTPS [09:23 Sofia].
 - **Semântica de entrega.** At-least-once, com `X-Event-Id` para o cliente deduplicar ([ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md)).
 - **Reuso do projeto.** Módulo `src/modules/webhooks`, `AppError`, códigos `WEBHOOK_*`, Pino, error middleware e Zod ([ADR-006](adrs/ADR-006-reuso-dos-padroes-do-projeto.md)).

@@ -91,7 +91,7 @@ Falha na entrega incrementa `attempts` e agenda o próximo envio [09:15–09:17]
 | 6ª | esgotou: vai para a DLQ |
 
 - O evento volta a `PENDING` com `next_attempt_at = agora + espera`.
-- **Interpretação de "5 tentativas"** (**[PROPOSTA]** a confirmar): são o envio inicial mais **5 retentativas**, nos intervalos 1m/5m/30m/2h/12h. É a leitura que fecha com "quase 15 horas entre primeira falha e última tentativa" [09:17 Diego]: 1m + 5m + 30m + 2h + 12h = 14h36m. Com 5 envios no total só haveria 4 intervalos (2h36m). Os ADRs descrevem "5 tentativas" sem esta distinção.
+- **Interpretação de "5 tentativas"** (**[PROPOSTA]** a confirmar): são o envio inicial mais **5 retentativas**, nos intervalos 1m/5m/30m/2h/12h. É a leitura que fecha com "quase 15 horas entre primeira falha e última tentativa" [09:17 Diego]: 1m + 5m + 30m + 2h + 12h = 14h36m. Com 5 envios no total só haveria 4 intervalos (2h36m). O [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) registra a mesma leitura.
 - **[PROPOSTA]** Sem jitter; a reunião não discutiu.
 
 ### 4.4 DLQ e replay
