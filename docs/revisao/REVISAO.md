@@ -42,7 +42,7 @@
 
 ### 2.1 Estrutura do entregável e escopo (Enunciado)
 
-- [X] `README.md` substituído pelo processo de produção — Origem: Enunciado req. 6 — Evidência: `README.md:1`; enunciado preservado no git.
+- [X] `README.md` substituído pelo processo de produção — Origem: Enunciado req. 6 — Evidência: título do `README.md`; enunciado preservado no git.
 - [X] `TRANSCRICAO.md` não alterada — Origem: Enunciado — Evidência: `git diff e7f6311..HEAD -- TRANSCRICAO.md` vazio (V3).
 - [X] `docs/PRD.md`, `docs/RFC.md`, `docs/FDD.md`, `docs/TRACKER.md` existem — Origem: Enunciado — Evidência: V1.
 - [X] `docs/adrs/` tem de 5 a 8 arquivos `ADR-NNN-titulo-em-kebab-case.md` — Origem: Enunciado req. 4 — Evidência: 7 arquivos no padrão (V2).
@@ -140,10 +140,10 @@
 
 ### 2.7 README do processo (`README.md`)
 
-- [X] Contém as 6 seções obrigatórias — Origem: Enunciado req. 6; Prompt 06 — Evidência: `README.md:5, 11, 19, 39, 127, 140` (V16).
+- [X] Contém as 6 seções obrigatórias — Origem: Enunciado req. 6; Prompt 06 — Evidência: seções Sobre o desafio, Ferramentas de IA utilizadas, Workflow adotado, Prompts customizados, Iterações e ajustes e Como navegar a entrega (V16).
 - [X] Lista pelo menos 1 ferramenta de IA — Origem: Enunciado; Prompt 06 — Evidência: 3 ferramentas.
 - [X] Mostra pelo menos 2 prompts em blocos de código, iguais aos de `docs/prompts/` — Origem: Enunciado; Prompt 06 — Evidência: prompts 01 e 05 idênticos (V16). A edição feita no prompt 05 foi fora do bloco de código.
-- [X] Descreve pelo menos 2 iterações concretas, e quantas houve — Origem: Enunciado; Prompt 06 — Evidência: 6 iterações; "uma geração por documento, uma rodada de alinhamento… e uma rodada de revisão final com correção e nova auditoria" (`README.md:129`). As nº 1, nº 2 e nº 6 são confirmáveis pelo git (`2bf44e7`, README upstream, `544b841`).
+- [X] Descreve pelo menos 2 iterações concretas, e quantas houve — Origem: Enunciado; Prompt 06 — Evidência: 6 iterações; "uma geração por documento, uma rodada de alinhamento… e uma rodada de revisão final com correção e nova auditoria" (seção Iterações e ajustes). As nº 1, nº 2 e nº 6 são confirmáveis pelo git (`2bf44e7`, README upstream, `544b841`).
 - [X] Afirma corretamente que o código não foi alterado e a transcrição está intacta — Origem: Prompt 06 — Evidência: 2.1.
 - [X] É honesto sobre o que ficou como proposta ou em aberto — Origem: Prompt 06 — Evidência: parágrafo final do README.
 - [X] Todo caminho citado existe e o README reflete o estado atual — Origem: Prompt 06 — Evidência: V11 não aponta mais `docs/adrs/ADR-001` como caminho; o README diz "Os sete prompts", inclui o passo 8 (revisão) e `docs/revisao/REVISAO.md` na navegação.
