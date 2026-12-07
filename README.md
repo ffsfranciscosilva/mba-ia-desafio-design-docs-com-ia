@@ -21,12 +21,12 @@ Não usei outras ferramentas de IA.
 O trabalho foi feito **passo a passo, uma etapa por vez, com um commit por etapa**, e cada etapa tem o **prompt salvo em um arquivo** em `docs/prompts/`, de onde foi executada. Essa forma de trabalhar foi definida por mim ao revisar o plano inicial.
 
 1. **Exploração** (sem escrever nada): estrutura do repositório, requisitos do enunciado, conteúdo da transcrição, convenções do código e lacunas.
-2. **ADRs** (`docs/prompts/01-adrs.md`): primeiro as decisões isoladas, porque são a base dos demais documentos.
-3. **RFC** (`02-rfc.md`): a proposta em nível de arquitetura, linkando os ADRs.
-4. **FDD** (`03-fdd.md`): o detalhamento de implementação, lendo o código real para a seção de integração.
-5. **PRD** (`04-prd.md`): por último entre os documentos de conteúdo, já com o escopo estável, para falar de produto sem repetir o FDD.
-6. **Tracker** (`05-tracker.md`): depois dos documentos, para ligar cada item à origem, com validação por script.
-7. **README** (`06-readme.md`): por último, para relatar o que de fato aconteceu.
+2. **ADRs** (`docs/prompts/01-gerar-adrs.md`): primeiro as decisões isoladas, porque são a base dos demais documentos.
+3. **RFC** (`02-gerar-rfc.md`): a proposta em nível de arquitetura, linkando os ADRs.
+4. **FDD** (`03-gerar-fdd.md`): o detalhamento de implementação, lendo o código real para a seção de integração.
+5. **PRD** (`04-gerar-prd.md`): por último entre os documentos de conteúdo, já com o escopo estável, para falar de produto sem repetir o FDD.
+6. **Tracker** (`05-gerar-tracker.md`): depois dos documentos, para ligar cada item à origem, com validação por script.
+7. **README** (`06-gerar-readme.md`): por último, para relatar o que de fato aconteceu.
 
 Regras que apliquei em todos os prompts:
 - **Fontes fechadas:** só a transcrição e o código, sem conhecimento externo sobre "como webhooks costumam ser feitos".
@@ -39,7 +39,7 @@ Regras que apliquei em todos os prompts:
 
 Os seis prompts completos estão em `docs/prompts/`. Dois deles, como foram usados:
 
-### Prompt dos ADRs (`docs/prompts/01-adrs.md`)
+### Prompt dos ADRs (`docs/prompts/01-gerar-adrs.md`)
 
 ```text
 Você é um engenheiro de software sênior escrevendo ADRs (Architectural Decision Records)
@@ -82,7 +82,7 @@ REGRAS
 - Atualize docs/adrs/README.md com um índice (número, título, status) e a convenção de nomes.
 ```
 
-### Prompt do Tracker (`docs/prompts/05-tracker.md`)
+### Prompt do Tracker (`docs/prompts/05-gerar-tracker.md`)
 
 ```text
 Você é um analista de qualidade documental. Produza docs/TRACKER.md, uma tabela markdown de
@@ -153,6 +153,6 @@ Ordem sugerida de leitura:
 | `docs/adrs/ADR-001` a `ADR-007` | Outbox no MySQL, worker com polling, retry e DLQ, HMAC-SHA256, at-least-once, reuso de padrões, payload em snapshot |
 | `docs/FDD.md` | Implementação |
 | `docs/TRACKER.md` | Rastreabilidade |
-| `docs/prompts/01-adrs.md` a `06-readme.md` | Prompts usados |
+| `docs/prompts/01-gerar-adrs.md` a `06-gerar-readme.md` | Prompts usados |
 
 O que ficou em aberto de propósito: as propostas marcadas `[PROPOSTA]` no FDD (prefixo `/api/v1`, caminho da rotação de secret, tabela de entregas, assinatura durante a janela de 24h) precisam de validação dos revisores, como o próprio RFC registra.

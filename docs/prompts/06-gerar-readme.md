@@ -25,7 +25,7 @@ REGRAS
 - Os prompts mostrados devem ser os que foram realmente usados (copie de docs/prompts/).
 - Cite apenas arquivos que existem no repositório.
 - Seja honesto sobre o que ficou como proposta ou em aberto nos documentos.
-- Não altere nada além de README.md e docs/prompts/06-readme.md.
+- Não altere nada além de README.md e docs/prompts/06-gerar-readme.md.
 ```
 
 ## Critérios de verificação da etapa
