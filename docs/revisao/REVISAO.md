@@ -146,7 +146,7 @@
 - [X] Descreve pelo menos 2 iterações concretas, e quantas houve — Origem: Enunciado; Prompt 06 — Evidência: 6 iterações; "uma geração por documento, uma rodada de alinhamento… e uma rodada de revisão final com correção e nova auditoria" (`README.md:129`). As nº 1, nº 2 e nº 6 são confirmáveis pelo git (`2bf44e7`, README upstream, `544b841`).
 - [X] Afirma corretamente que o código não foi alterado e a transcrição está intacta — Origem: Prompt 06 — Evidência: 2.1.
 - [X] É honesto sobre o que ficou como proposta ou em aberto — Origem: Prompt 06 — Evidência: parágrafo final do README.
-- [X] Todo caminho citado existe e o README reflete o estado atual — Origem: Prompt 06 — Evidência: V11 não aponta mais `docs/adrs/ADR-001` como caminho; o README diz "Os sete prompts", inclui o passo 8 (revisão) e `docs/REVISAO.md` na navegação.
+- [X] Todo caminho citado existe e o README reflete o estado atual — Origem: Prompt 06 — Evidência: V11 não aponta mais `docs/adrs/ADR-001` como caminho; o README diz "Os sete prompts", inclui o passo 8 (revisão) e `docs/revisao/REVISAO.md` na navegação.
 - [X] Nenhuma alteração além do `README.md` e do prompt 06 no commit da etapa 6 — Origem: Prompt 06 — Evidência: `git show --name-status 35d2815`.
 
 ### 2.8 Consistência geral (Enunciado)
@@ -195,7 +195,7 @@
 | IDs do Tracker fora dos documentos | MENOR | Corrigida (F-N1) | 31/155, depois 90/231, agora 231/231 |
 | F-N2 Granularidade do Tracker nos ADRs | MENOR | Corrigida | alternativas 12/21 para 21/21; consequências negativas 5/23 para 23/23 |
 | F-N3 Checklists dos prompts sem marcação | MENOR | Obsoleta | as seções de critérios foram removidas dos prompts; os critérios ficam só neste relatório |
-| README desatualizado | MENOR | Corrigida | README cita 7 prompts, passo 8 e `docs/REVISAO.md` |
+| README desatualizado | MENOR | Corrigida | README cita 7 prompts, passo 8 e `docs/revisao/REVISAO.md` |
 
 ---
 
@@ -256,4 +256,4 @@ Não há falha aberta de texto. Resta uma ação de processo, fora do alcance de
 - **Semântica do Tracker:** pares timestamp e falante foram conferidos por script nas 250 linhas; a adequação do sentido foi conferida por amostra (cerca de 50 linhas somando as duas auditorias), não em todas.
 - **Tamanho do RFC em páginas:** estimado por palavras (cerca de 500 por página).
 - **Não executei** os testes da aplicação nem avaliei a viabilidade de compilação do que o FDD propõe; a revisão é documental.
-- **Esta revisão não alterou nenhum documento do pacote.** O único arquivo escrito é `docs/REVISAO.md`.
+- **Esta revisão não alterou nenhum documento do pacote.** O único arquivo escrito é `docs/revisao/REVISAO.md`.

@@ -1,7 +1,7 @@
 # Prompt 07 — Relatório de revisão do pacote
 
 **Etapa:** 7 (revisão final, depois de ADRs → RFC → FDD → PRD → Tracker → README)
-**Saída esperada:** `docs/REVISAO.md` (relatório técnico de revisão). É o único arquivo que esta etapa escreve.
+**Saída esperada:** `docs/revisao/REVISAO.md` (relatório técnico de revisão). É o único arquivo que esta etapa escreve.
 **Entradas:** todos os documentos entregues, `TRANSCRICAO.md`, o código existente (somente leitura), `docs/prompts/` e o enunciado original do desafio, recuperado do histórico do git.
 
 ## Prompt
@@ -45,7 +45,7 @@ PROCEDIMENTO
 4. Tudo que for contável ou verificável DEVE ser verificado por script (bash/grep/awk/python -I),
    não a olho: contagens, existência de arquivos e caminhos, formato de nomes, seções, timestamps e
    falantes, IDs duplicados, colunas do tracker, percentuais. Registre o comando e o resultado.
-5. Só depois de concluídas as verificações, escreva docs/REVISAO.md.
+5. Só depois de concluídas as verificações, escreva docs/revisao/REVISAO.md.
 
 AUDITORIAS TRANSVERSAIS (além dos checklists por documento)
 a) Fabricação: sorteie e confira no mínimo 15 afirmações do PRD, RFC e FDD contra a transcrição
@@ -90,9 +90,9 @@ REGRAS DE JULGAMENTO
 - Não suavize, não arredonde e não invente falha para parecer rigoroso: relate o que a evidência mostra.
   Se tudo passar, diga que passou e mostre as provas.
 - Não corrija os documentos. Proponha a correção em uma linha, no relatório, para quem for corrigir.
-- Não altere nada além de docs/REVISAO.md.
+- Não altere nada além de docs/revisao/REVISAO.md.
 
-FORMATO DE SAÍDA: docs/REVISAO.md (seções nesta ordem)
+FORMATO DE SAÍDA: docs/revisao/REVISAO.md (seções nesta ordem)
 1. Cabeçalho: título, data, commit auditado (git rev-parse --short HEAD), escopo e método em 3 linhas.
 2. Veredito executivo: APROVADO, APROVADO COM RESSALVAS ou REPROVADO; placar (cumpridos / total, por
    documento e geral); contagem de falhas por severidade; as 3 a 5 falhas mais importantes.
