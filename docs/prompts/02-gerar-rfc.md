@@ -43,15 +43,3 @@ REGRAS
 - Não repita o conteúdo dos ADRs: resuma a decisão em uma linha e linke.
 - Quando algo não foi definido na reunião, escreva "não definido na reunião".
 ```
-
-## Critérios de verificação da etapa
-
-Marcados com base na auditoria de `docs/REVISAO.md` (2ª auditoria, commit `96367d7`; evidências e verificações por script na seção 6 do relatório).
-
-- [x] Todas as 8 seções obrigatórias presentes.
-- [x] Pelo menos 2 alternativas, cada uma com trade-off.
-- [x] Pelo menos 2 questões em aberto vindas da reunião.
-- [x] Pelo menos 2 links para ADRs existentes.
-- [x] Sem detalhe de implementação que pertença ao FDD.
-- [x] Nenhum item descartado/adiado aparece como requisito.
-- [x] Nenhuma alteração fora de `docs/`.

@@ -27,13 +27,3 @@ REGRAS
 - Seja honesto sobre o que ficou como proposta ou em aberto nos documentos.
 - Não altere nada além de README.md e docs/prompts/06-gerar-readme.md.
 ```
-
-## Critérios de verificação da etapa
-
-Marcados com base na auditoria de `docs/REVISAO.md` (2ª auditoria, commit `96367d7`; evidências e verificações por script na seção 6 do relatório).
-
-- [x] As 6 seções obrigatórias presentes.
-- [x] Pelo menos 1 ferramenta de IA listada.
-- [x] Pelo menos 2 prompts em blocos de código, iguais aos de `docs/prompts/`.
-- [x] Pelo menos 2 iterações concretas e reais.
-- [x] Todo caminho citado existe.

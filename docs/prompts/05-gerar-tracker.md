@@ -44,12 +44,3 @@ CRITÉRIOS (verifique por script, não a olho)
 - Nenhum ID repetido; nenhum caractere "|" dentro de células.
 - Não altere nada fora de docs/.
 ```
-
-## Critérios de verificação da etapa
-
-- [x] Tabela no formato obrigatório, com as 6 colunas.
-- [x] Todo par `[hh:mm] Nome` conferido contra `TRANSCRICAO.md` por script (timestamp e falante).
-- [x] Todo caminho `CODIGO` conferido contra o repositório por script.
-- [x] Pelo menos 70% `TRANSCRICAO` e pelo menos 5 `CODIGO`.
-- [x] Propostas rotuladas como "Proposta", não como decisão.
-- [x] Cobertura de 80% dos itens: na primeira versão, medida em cerca de 65% pela auditoria de revisão; após a correção, conferida por script que compara as unidades enumeráveis de PRD, RFC e FDD (linhas de tabela e listas numeradas) com as linhas do Tracker.

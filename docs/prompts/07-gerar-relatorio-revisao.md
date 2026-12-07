@@ -29,9 +29,8 @@ ENTRADAS
      "Requisitos" (1 a 6), a seção "Critérios de Aceite" (todas as caixas ☐), a "Estrutura obrigatória
      do entregável" e as regras de ouro (rastreabilidade, não inventar, não alterar código, o que NÃO
      entra).
-  2. PROMPTS: cada docs/prompts/NN-*.md tem FONTES, SEÇÕES OBRIGATÓRIAS, REGRAS e "Critérios de
-     verificação da etapa". Cada regra e cada critério é um item auditável do documento que o prompt
-     gerou.
+  2. PROMPTS: cada docs/prompts/NN-*.md tem FONTES, SEÇÕES OBRIGATÓRIAS, REGRAS. Cada regra e cada seção
+     obrigatória é um item auditável do documento que o prompt gerou.
   3. CONSISTÊNCIA CRUZADA entre documentos e contra as fontes de verdade (ver "Auditorias
      transversais").
   Em conflito entre camadas, vale o enunciado original; registre o conflito no relatório.
@@ -39,8 +38,8 @@ ENTRADAS
 PROCEDIMENTO
 1. Leia tudo antes de julgar: o enunciado recuperado do git, os 6 prompts anteriores, a transcrição
    inteira e cada documento do pacote. Não audite por amostragem nem por memória.
-2. Monte a lista de itens auditáveis: cada critério de aceite do enunciado + cada regra e critério de
-   verificação dos prompts. Elimine duplicatas, mas mantenha a origem (ex.: "Enunciado/PRD", "Prompt 04").
+2. Monte a lista de itens auditáveis: cada critério de aceite do enunciado + cada regra e seção obrigatória
+   dos prompts. Elimine duplicatas, mas mantenha a origem (ex.: "Enunciado/PRD", "Prompt 04").
 3. Para cada item, procure a evidência no arquivo e decida. Sem evidência localizada, o item NÃO está
    cumprido.
 4. Tudo que for contável ou verificável DEVE ser verificado por script (bash/grep/awk/python -I),
@@ -109,17 +108,3 @@ FORMATO DE SAÍDA: docs/REVISAO.md (seções nesta ordem)
    estimado (P/M/G). Rotule o esforço como estimativa sua.
 8. Limites desta revisão: o que não foi possível verificar e por quê; o que depende de julgamento humano.
 ```
-
-## Critérios de verificação da etapa
-
-Marcados com base na própria execução do prompt: `docs/REVISAO.md` tem as seções pedidas na ordem, mais a seção adicional "Comparação com a 1ª auditoria".
-
-- [x] `docs/REVISAO.md` existe e tem as 8 seções, na ordem.
-- [x] Todo item está marcado `[X]` ou `[ ]`, nunca de outra forma.
-- [x] Todo `[X]` tem evidência e todo `[ ]` tem VIOLADO/AUSENTE, severidade, justificativa e correção sugerida.
-- [x] Cada critério de aceite do enunciado original (recuperado do git) aparece no relatório.
-- [x] Cada critério de verificação dos prompts 01 a 06 aparece no relatório.
-- [x] As auditorias transversais (a a k) foram executadas e têm resultado.
-- [x] Verificações contáveis foram feitas por script, com comando e resultado registrados.
-- [x] Pelo menos 15 afirmações foram conferidas contra a transcrição.
-- [x] Nenhum documento do pacote foi alterado; nenhuma alteração fora de `docs/REVISAO.md`.

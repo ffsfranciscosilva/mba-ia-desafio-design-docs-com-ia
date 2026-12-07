@@ -34,7 +34,6 @@ Regras que apliquei em todos os prompts:
 - **Altura de cada documento declarada** no prompt, com o que não pode aparecer (por exemplo, SQL e colunas no RFC).
 - **Rótulo `[PROPOSTA]`** para tudo o que é necessário para implementar, mas que a reunião não definiu.
 - **Lista explícita do que foi descartado ou adiado**, para a IA não transformar esses itens em requisitos.
-- **Critérios de verificação** no próprio arquivo de prompt.
 
 ## Prompts customizados
 

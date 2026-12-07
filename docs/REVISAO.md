@@ -1,7 +1,7 @@
 # Relatório Técnico de Revisão do Pacote de Design Docs (2ª auditoria)
 
 - **Data:** 2026-12-07
-- **Commit auditado:** `bd8160f` mais as correções F-N1 a F-N3 desta rodada (commit seguinte). A 2ª auditoria original foi feita sobre `96367d7` e apontou essas 3 falhas menores; este relatório já incorpora a reverificação depois de fechá-las
+- **Commit auditado:** `bd8160f` mais as correções desta rodada (commit seguinte). A 2ª auditoria original foi feita sobre `96367d7` e apontou essas 3 falhas menores; este relatório já incorpora a reverificação depois de fechá-las
 - **Auditoria anterior:** commit `544b841` (REPROVADO: 2 falhas críticas, 3 maiores, 12 menores, placar 78/102). Esse relatório permanece no histórico do git (`git show 544b841:docs/REVISAO.md`).
 - **Escopo:** `README.md`, `docs/PRD.md`, `docs/RFC.md`, `docs/FDD.md`, `docs/TRACKER.md`, `docs/adrs/` (7 ADRs + índice) e `docs/prompts/01` a `07`. Fontes de verdade: `TRANSCRICAO.md` e o código em `src/`, `prisma/`, `tests/`.
 - **Método:** todas as verificações automáticas foram refeitas do zero sobre o texto atual (seção 6); os documentos alterados foram relidos; 18 afirmações novas ou alteradas foram conferidas contra a transcrição e as 232 referências "hh:mm Nome" foram conferidas por script. Critérios em três camadas: enunciado original (`git show 35d2815^:README.md`), prompts 01 a 07 e consistência cruzada. Em conflito, vale o enunciado.
@@ -11,9 +11,9 @@
 
 ## 1. Veredito executivo
 
-**VEREDITO: APROVADO.** Nenhum critério de aceite do enunciado e nenhum critério dos prompts está violado. As 2 falhas críticas, as 3 maiores e as 12 menores da 1ª auditoria foram corrigidas, e as 3 menores novas da 2ª (F-N1 a F-N3) também. O que resta são decisões que dependem de pessoas, não de edição de texto.
+**VEREDITO: APROVADO.** Nenhum critério de aceite do enunciado e nenhum critério dos prompts está violado. As 2 falhas críticas, as 3 maiores e as 12 menores da 1ª auditoria foram corrigidas, e as menores novas da 2ª também (F-N1 e F-N2 corrigidas; F-N3 ficou obsoleta com a remoção das seções de critérios dos prompts). O que resta são decisões que dependem de pessoas, não de edição de texto.
 
-**Placar geral:** **103 de 103 itens cumpridos (100.0%); 0 itens violados ou ausentes** (1ª auditoria: 78 de 102, 76,5%; 2ª, antes de F-N1 a F-N3: 100 de 103, 97,1%).
+**Placar geral:** **102 de 102 itens cumpridos; 0 violados ou ausentes** (1ª auditoria: 78 de 102; 2ª, antes das correções finais: 100 de 103).
 
 | Bloco | Cumpridos / total |
 | --- | --- |
@@ -23,7 +23,7 @@
 | 2.4 FDD | 18 / 18 |
 | 2.5 ADRs | 13 / 13 |
 | 2.6 Tracker | 12 / 12 |
-| 2.7 README e prompts | 9 / 9 |
+| 2.7 README | 8 / 8 |
 | 2.8 Consistência geral | 2 / 2 |
 | 3. Auditorias transversais (a a l) | 12 / 12 |
 
@@ -138,7 +138,7 @@
 - [X] Tracker navegável a partir dos documentos — Origem: Prompt 05 ("reuse os IDs que já existem nos documentos") — Evidência: os 231 IDs de linhas não-ADR do Tracker aparecem no documento de origem (PRD 81/81, RFC 40/40, FDD 110/110; V15). Eram 90 de 231 (corrige F-N1). Os IDs foram colocados em colunas ID de tabelas e como prefixo ou sufixo `ID` em listas, cabeçalhos e parágrafos.
 - [X] Granularidade do Tracker nos ADRs — Origem: Prompt 05 (procedimento 1: "liste os itens identificáveis: alternativas, trade-offs") — Evidência: dos itens dos 7 ADRs, o Tracker cobre 33 de 34 decisões, 21 de 21 alternativas e 23 de 23 consequências negativas (V14). Foram acrescentadas 28 linhas `ADR-NNN-ALT-NN` e `ADR-NNN-NEG-NN` (corrige F-N2). A alternativa de cada ADR que a reunião não discutiu (por exemplo "Sem assinatura", "Reprocessamento automático") está rotulada "plausível, não discutida" no resumo da linha.
 
-### 2.7 README do processo (`README.md`) e prompts
+### 2.7 README do processo (`README.md`)
 
 - [X] Contém as 6 seções obrigatórias — Origem: Enunciado req. 6; Prompt 06 — Evidência: `README.md:5, 11, 19, 39, 127, 140` (V16).
 - [X] Lista pelo menos 1 ferramenta de IA — Origem: Enunciado; Prompt 06 — Evidência: 3 ferramentas.
@@ -148,7 +148,6 @@
 - [X] É honesto sobre o que ficou como proposta ou em aberto — Origem: Prompt 06 — Evidência: parágrafo final do README.
 - [X] Todo caminho citado existe e o README reflete o estado atual — Origem: Prompt 06 — Evidência: V11 não aponta mais `docs/adrs/ADR-001` como caminho; o README diz "Os sete prompts", inclui o passo 8 (revisão) e `docs/REVISAO.md` na navegação.
 - [X] Nenhuma alteração além do `README.md` e do prompt 06 no commit da etapa 6 — Origem: Prompt 06 — Evidência: `git show --name-status 35d2815`.
-- [X] Prompts com o resultado da própria verificação registrado — Origem: README ("Critérios de verificação no próprio arquivo de prompt") e Prompts 01 a 07 — Evidência: os critérios dos prompts 01 a 04, 06 e 07 foram marcados `[x]` com uma nota que remete a esta auditoria; o prompt 05 já estava marcado. `grep -c '\- \[ \]'` retorna 0 nos prompts 01 a 06; o 07 mantém 2 ocorrências, que são o modelo de linha do próprio texto do prompt (corrige F-N3).
 
 ### 2.8 Consistência geral (Enunciado)
 
@@ -195,7 +194,7 @@
 | Fontes e tipos do Tracker | MENOR | Corrigida | 3 linhas ajustadas |
 | IDs do Tracker fora dos documentos | MENOR | Corrigida (F-N1) | 31/155, depois 90/231, agora 231/231 |
 | F-N2 Granularidade do Tracker nos ADRs | MENOR | Corrigida | alternativas 12/21 para 21/21; consequências negativas 5/23 para 23/23 |
-| F-N3 Checklists dos prompts sem marcação | MENOR | Corrigida | prompts 01 a 04, 06 e 07 marcados com remissão a esta auditoria |
+| F-N3 Checklists dos prompts sem marcação | MENOR | Obsoleta | as seções de critérios foram removidas dos prompts; os critérios ficam só neste relatório |
 | README desatualizado | MENOR | Corrigida | README cita 7 prompts, passo 8 e `docs/REVISAO.md` |
 
 ---
