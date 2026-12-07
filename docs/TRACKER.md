@@ -15,6 +15,9 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | ADR-001-DEC-03 | `docs/adrs/ADR-001-outbox-transacional-no-mysql.md` | Decisão | Filtro por status na inserção: se nenhum webhook quer o status, não insere a linha | `TRANSCRICAO` | [09:34] Bruno |
 | ADR-001-NEG | `docs/adrs/ADR-001-outbox-transacional-no-mysql.md` | Trade-off | Tabela cresce; arquivamento (~30 dias) fora do escopo da feature | `TRANSCRICAO` | [09:08] Diego |
 | ADR-001-COD | `docs/adrs/ADR-001-outbox-transacional-no-mysql.md` | Referência de código | Ponto de integração: transação de changeStatus em OrderService | `CODIGO` | `src/modules/orders/order.service.ts` |
+| ADR-001-ALT-04 | `docs/adrs/ADR-001-outbox-transacional-no-mysql.md` | Alternativa | Trigger no banco para acionar o worker: tratada no ADR-002 (trigger só executa SQL) | `TRANSCRICAO` | [09:09] Diego |
+| ADR-001-NEG-02 | `docs/adrs/ADR-001-outbox-transacional-no-mysql.md` | Trade-off | changeStatus ganha uma escrita a mais numa transação que já é pesada | `TRANSCRICAO` | [09:04] Bruno |
+| ADR-001-NEG-03 | `docs/adrs/ADR-001-outbox-transacional-no-mysql.md` | Trade-off | A latência passa a depender do intervalo de polling | `TRANSCRICAO` | [09:10] Larissa |
 | ADR-002-DEC-01 | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Decisão | Worker em polling a cada 2 segundos, buscando pendentes mais antigos | `TRANSCRICAO` | [09:09] Diego |
 | ADR-002-DEC-02 | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Decisão | Worker como processo separado da API (src/worker.ts + npm run worker) | `TRANSCRICAO` | [09:11] Larissa |
 | ADR-002-DEC-03 | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Decisão | Mesmo banco e mesma DATABASE_URL, PrismaClient próprio no worker | `TRANSCRICAO` | [09:30] Bruno |
@@ -25,6 +28,11 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | ADR-002-TRD | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Trade-off | Latência mínima de até 2s no pior caso aceita | `TRANSCRICAO` | [09:10] Larissa |
 | ADR-002-NOM | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Questão em aberto | Nome do processador: webhook.worker.ts ou webhook.processor.ts | `TRANSCRICAO` | [09:28] Bruno |
 | ADR-002-COD | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Referência de código | Entry-point existente usada como modelo do worker | `CODIGO` | `src/server.ts` |
+| ADR-002-ALT-03 | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Alternativa | Múltiplos workers em paralelo: fora do escopo; opções futuras particionar por order_id ou lock pessimista | `TRANSCRICAO` | [09:13] Diego |
+| ADR-002-NEG-02 | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Trade-off | Consultas periódicas ao banco mesmo sem eventos (polling) | `TRANSCRICAO` | [09:09] Diego |
+| ADR-002-NEG-03 | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Trade-off | Um novo processo precisa ser implantado e monitorado | `TRANSCRICAO` | [09:11] Diego |
+| ADR-002-NEG-04 | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Trade-off | Ordenação garantida apenas por order_id e apenas com um worker | `TRANSCRICAO` | [09:13] Larissa |
+| ADR-002-NEG-05 | `docs/adrs/ADR-002-worker-separado-com-polling.md` | Trade-off | Não definidos na reunião: tamanho do lote e recuperação de linha em processando após queda | `TRANSCRICAO` | [09:08] Diego |
 | ADR-003-DEC-01 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Decisão | Backoff exponencial com 5 tentativas de reenvio: 1m, 5m, 30m, 2h, 12h | `TRANSCRICAO` | [09:17] Larissa |
 | ADR-003-DEC-02 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Decisão | Esgotadas as tentativas, evento vai para DLQ em tabela webhook_dead_letter (payload, motivo, timestamp) | `TRANSCRICAO` | [09:18] Diego |
 | ADR-003-DEC-03 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Decisão | Replay manual por POST /admin/webhooks/dead-letter/:id/replay, recolocando na outbox como pendente | `TRANSCRICAO` | [09:18] Diego |
@@ -36,6 +44,12 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | ADR-003-INT | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Restrição | Interpretação: 5 tentativas = envio inicial + 5 reenvios, pois os intervalos somam 14h36m; a reunião também diz "total 5 tentativas" [09:48]; a confirmar | `TRANSCRICAO` | [09:17] Diego |
 | ADR-003-OOS | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Fora de escopo | E-mail ao cliente após falhas fora desta fase | `TRANSCRICAO` | [09:37] Larissa |
 | ADR-003-COD | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Referência de código | requireRole existente reaproveitado no replay | `CODIGO` | `src/middlewares/auth.middleware.ts` |
+| ADR-003-ALT-04 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Alternativa | Reprocessamento automático da DLQ: alternativa plausível, não discutida; a reunião adotou replay manual por endpoint admin | `TRANSCRICAO` | [09:18] Diego |
+| ADR-003-ALT-05 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Alternativa | Aviso por e-mail ao cliente após falhas repetidas: fora desta fase | `TRANSCRICAO` | [09:37] Larissa |
+| ADR-003-NEG-01 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Trade-off | Cliente fora do ar por mais de cerca de 15 horas perde a entrega automática e depende de replay manual | `TRANSCRICAO` | [09:17] Marcos |
+| ADR-003-NEG-02 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Trade-off | Mais tabelas e mais endpoints a manter (DLQ e replay) | `TRANSCRICAO` | [09:18] Diego |
+| ADR-003-NEG-03 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Trade-off | Não definidos na reunião: jitter e fórmula dos intervalos além da lista fixa; contagem de tentativas é interpretação | `TRANSCRICAO` | [09:17] Diego |
+| ADR-003-NEG-04 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Trade-off | Janela descrita como "12 ou 24 horas" em [09:15] e "quase 15 horas" em [09:17]; adota-se a progressão de [09:17] | `TRANSCRICAO` | [09:15] Diego |
 | ADR-004-DEC-01 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Decisão | HMAC-SHA256 sobre o corpo do request, assinatura em X-Signature | `TRANSCRICAO` | [09:22] Sofia |
 | ADR-004-DEC-02 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Decisão | Secret única por endpoint de webhook, não global | `TRANSCRICAO` | [09:21] Sofia |
 | ADR-004-DEC-03 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Decisão | Rotação de secret pela API com grace period de 24h para a antiga | `TRANSCRICAO` | [09:21] Sofia |
@@ -43,11 +57,20 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | ADR-004-ALT-01 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Alternativa | Secret global da plataforma rejeitada: vazar uma vaza tudo | `TRANSCRICAO` | [09:21] Sofia |
 | ADR-004-REV | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Restrição | Revisão de segurança (HMAC e geração de secret) com ao menos 2 dias úteis antes do deploy | `TRANSCRICAO` | [09:46] Sofia |
 | ADR-004-CFG | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Decisão | Configuração do webhook guarda url, secret, customer_id e estado ativo | `TRANSCRICAO` | [09:21] Bruno |
+| ADR-004-ALT-02 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Alternativa | Secret sem rotação: rejeitada, a rotação foi exigida | `TRANSCRICAO` | [09:21] Sofia |
+| ADR-004-ALT-03 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Alternativa | Rotação com corte imediato da secret antiga: rejeitada, o cliente precisa de tempo para migrar | `TRANSCRICAO` | [09:21] Sofia |
+| ADR-004-ALT-04 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Alternativa | Sem assinatura: alternativa plausível, não discutida; não atenderia autenticidade e integridade pedidas | `TRANSCRICAO` | [09:19] Sofia |
+| ADR-004-NEG-01 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Trade-off | Durante o grace period o sistema mantém duas secrets válidas para o mesmo endpoint | `TRANSCRICAO` | [09:21] Sofia |
+| ADR-004-NEG-02 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Trade-off | Não definidos na reunião: formato de X-Signature, timestamp no conteúdo assinado, secret em repouso, assinatura no grace period | `TRANSCRICAO` | [09:20] Sofia |
+| ADR-004-NEG-03 | `docs/adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md` | Trade-off | Geração de secret e HMAC exigem revisão de segurança, com 2 dias úteis reservados | `TRANSCRICAO` | [09:46] Sofia |
 | ADR-005-DEC-01 | `docs/adrs/ADR-005-entrega-at-least-once-com-x-event-id.md` | Decisão | Garantia at-least-once; cliente pode receber o evento mais de uma vez | `TRANSCRICAO` | [09:24] Diego |
 | ADR-005-DEC-02 | `docs/adrs/ADR-005-entrega-at-least-once-com-x-event-id.md` | Decisão | X-Event-Id: UUID gerado na entrada do evento na outbox; cliente deduplica | `TRANSCRICAO` | [09:25] Diego |
 | ADR-005-ALT-01 | `docs/adrs/ADR-005-entrega-at-least-once-com-x-event-id.md` | Alternativa | Exactly-once rejeitado: coordenação dos dois lados e muito mais complexo | `TRANSCRICAO` | [09:25] Diego |
 | ADR-005-TRD | `docs/adrs/ADR-005-entrega-at-least-once-com-x-event-id.md` | Trade-off | Responsabilidade de deduplicar passa ao cliente (padrão Stripe e GitHub) | `TRANSCRICAO` | [09:25] Sofia |
 | ADR-005-DOC | `docs/adrs/ADR-005-entrega-at-least-once-com-x-event-id.md` | Restrição | Produto documentará o comportamento de forma destacada no portal de desenvolvedores | `TRANSCRICAO` | [09:26] Marcos |
+| ADR-005-ALT-02 | `docs/adrs/ADR-005-entrega-at-least-once-com-x-event-id.md` | Alternativa | Deduplicação feita pela plataforma: alternativa plausível; a reunião transferiu a responsabilidade ao cliente | `TRANSCRICAO` | [09:25] Diego |
+| ADR-005-NEG-02 | `docs/adrs/ADR-005-entrega-at-least-once-com-x-event-id.md` | Trade-off | Entregas duplicadas são esperadas e precisam ser comunicadas na documentação | `TRANSCRICAO` | [09:26] Marcos |
+| ADR-005-NEG-03 | `docs/adrs/ADR-005-entrega-at-least-once-com-x-event-id.md` | Trade-off | Sem garantia de ordenação global | `TRANSCRICAO` | [09:14] Marcos |
 | ADR-006-DEC-01 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Decisão | Módulo src/modules/webhooks com controller, service, repository, routes e schemas | `TRANSCRICAO` | [09:27] Bruno |
 | ADR-006-DEC-02 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Decisão | Erros com AppError e códigos prefixados WEBHOOK_ | `TRANSCRICAO` | [09:29] Larissa |
 | ADR-006-DEC-03 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Decisão | Reuso de Pino, error middleware e schemas Zod, sem bibliotecas novas | `TRANSCRICAO` | [09:29] Bruno |
@@ -59,10 +82,15 @@ Convenções: `[hh:mm] Nome` é o timestamp e o falante em `TRANSCRICAO.md`; par
 | ADR-006-COD-03 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Referência de código | Estrutura de módulo a seguir (controller, service, repository, routes, schemas) | `CODIGO` | `src/modules/orders/order.service.ts` |
 | ADR-006-NEG | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Trade-off | OrderService passa a depender de função do módulo de webhooks (acoplamento) em vez de receber repository injetado | `TRANSCRICAO` | [09:41] Bruno |
 | ADR-006-NEG-02 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Trade-off | Projeto só tem Pino: sem métricas ou tracing, observabilidade além de logs fica sem cobertura | `CODIGO` | `src/shared/logger/index.ts` |
+| ADR-006-ALT-01 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Alternativa | Introduzir novas bibliotecas ou padrões (logger, erros, fila): rejeitada na decisão de reuso máximo | `TRANSCRICAO` | [09:30] Larissa |
+| ADR-006-ALT-02 | `docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md` | Alternativa | Injetar um repository de webhook no OrderService: rejeitada em favor de função que recebe o tx | `TRANSCRICAO` | [09:41] Diego |
 | ADR-007-DEC | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Decisão | Outbox guarda payload já renderizado (snapshot) na inserção | `TRANSCRICAO` | [09:52] Larissa |
 | ADR-007-ALT | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Alternativa | Guardar só order_id e renderizar no envio rejeitado: estado pode mudar depois | `TRANSCRICAO` | [09:52] Larissa |
 | ADR-007-CTX | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Contexto | Dúvida levantada: payload renderizado ou order_id com render no envio | `TRANSCRICAO` | [09:51] Bruno |
 | ADR-007-PAY | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Decisão | Conteúdo do payload enxuto, sem items | `TRANSCRICAO` | [09:43] Diego |
+| ADR-007-NEG-01 | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Trade-off | Linhas da outbox maiores por guardar o payload renderizado | `TRANSCRICAO` | [09:52] Larissa |
+| ADR-007-NEG-02 | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Trade-off | Payload montado dentro da transação de changeStatus soma trabalho a ela | `TRANSCRICAO` | [09:41] Bruno |
+| ADR-007-NEG-03 | `docs/adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md` | Trade-off | Correção posterior no formato do payload não alcança eventos já gravados | `TRANSCRICAO` | [09:52] Larissa |
 | RFC-META-01 | `docs/RFC.md` | Proposta | Revisores listados são os participantes da reunião (escolha do autor; Larissa convoca Bruno e Diego para revisar o design) | `TRANSCRICAO` | [09:50] Larissa |
 | RFC-META-02 | `docs/RFC.md` | Restrição | Larissa abre o doc de design e marca sessão de revisão com Bruno e Diego | `TRANSCRICAO` | [09:50] Larissa |
 | RFC-CTX-01 | `docs/RFC.md` | Contexto | Três clientes B2B (Atlas, MaxDistribuição, Nova Cargo) pedem notificação; hoje consultam GET /orders | `TRANSCRICAO` | [09:00] Marcos |

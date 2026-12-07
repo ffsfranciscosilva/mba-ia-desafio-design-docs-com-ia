@@ -10,9 +10,9 @@ A feature nasceu de um pedido formal de três clientes: Atlas Comercial, MaxDist
 
 ## 2. Problema e motivação
 
-**Problema.** Os três clientes consultam `GET /orders` de tempos em tempos para detectar mudanças. Segundo o PM, isso deixa a integração **lenta e cara** para eles [09:00 Marcos].
+**Problema.** Os três clientes consultam `GET /orders` de tempos em tempos para detectar mudanças. Segundo o PM, isso deixa a integração **lenta e cara** para eles [09:00 Marcos]. `PRD-PROB`
 
-**Motivação de negócio.** A Atlas sugeriu que, se a entrega não ocorrer até o fim do trimestre, pode migrar para um concorrente [09:00 Marcos]. A Atlas pediu a entrega para o fim de novembro [09:45 Marcos].
+**Motivação de negócio.** A Atlas sugeriu que, se a entrega não ocorrer até o fim do trimestre, pode migrar para um concorrente [09:00 Marcos]. A Atlas pediu a entrega para o fim de novembro [09:45 Marcos]. `PRD-MOT`
 
 **O que "tempo real" significa para o cliente.** Qualquer coisa abaixo de 10 segundos. O que importa é não ficar pendurado e não precisar atualizar manualmente [09:02 Marcos].
 
@@ -20,17 +20,17 @@ A feature nasceu de um pedido formal de três clientes: Atlas Comercial, MaxDist
 
 **Público-alvo**
 - **Clientes B2B integradores** (Atlas Comercial, MaxDistribuição, Nova Cargo): recebem as notificações nos próprios sistemas [09:00 Marcos].
-- **Usuários da plataforma que representam o cliente**: cadastram e gerenciam os webhooks pela API, autenticados com o JWT do sistema [09:32 Marcos].
+- `PRD-CEN-01` **Usuários da plataforma que representam o cliente**: cadastram e gerenciam os webhooks pela API, autenticados com o JWT do sistema [09:32 Marcos].
 - **Administradores da plataforma**: reprocessam notificações que falharam [09:36 Sofia].
-- **Time de produto**: documenta a integração no portal de desenvolvedores [09:26 Marcos; 09:40 Marcos].
+- `PRD-CEN-02` **Time de produto**: documenta a integração no portal de desenvolvedores [09:26 Marcos; 09:40 Marcos].
 
 **Cenários de uso**
-1. **Cadastro.** O cliente registra uma URL e escolhe quais status quer ouvir, por exemplo "só quero saber quando vira SHIPPED e DELIVERED" [09:31 Marcos; 09:33 Marcos]. Recebe uma chave secreta gerada pela plataforma para validar as mensagens.
-2. **Acompanhamento em tempo quase real.** Um pedido muda de status e o sistema do cliente é avisado em menos de 10 segundos, sem consulta periódica [09:02 Marcos].
-3. **Cliente temporariamente fora do ar.** A plataforma tenta de novo ao longo de cerca de 15 horas antes de desistir [09:17 Diego; Marcos].
-4. **Investigação de falha.** O cliente consulta as últimas 100 entregas, com sucesso ou falha, conteúdo, resposta e tempo de resposta [09:34 Marcos].
-5. **Troca de chave secreta.** O cliente pede uma nova secret e tem 24 horas para migrar os sistemas, com a antiga ainda válida [09:21 Sofia].
-6. **Reprocessamento.** Um administrador recoloca na fila uma notificação que esgotou as tentativas [09:18 Diego; 09:36 Sofia].
+1. `PRD-CEN-03` **Cadastro.** O cliente registra uma URL e escolhe quais status quer ouvir, por exemplo "só quero saber quando vira SHIPPED e DELIVERED" [09:31 Marcos; 09:33 Marcos]. Recebe uma chave secreta gerada pela plataforma para validar as mensagens.
+2. `PRD-CEN-04` **Acompanhamento em tempo quase real.** Um pedido muda de status e o sistema do cliente é avisado em menos de 10 segundos, sem consulta periódica [09:02 Marcos].
+3. `PRD-CEN-05` **Cliente temporariamente fora do ar.** A plataforma tenta de novo ao longo de cerca de 15 horas antes de desistir [09:17 Diego; Marcos].
+4. `PRD-CEN-06` **Investigação de falha.** O cliente consulta as últimas 100 entregas, com sucesso ou falha, conteúdo, resposta e tempo de resposta [09:34 Marcos].
+5. `PRD-CEN-07` **Troca de chave secreta.** O cliente pede uma nova secret e tem 24 horas para migrar os sistemas, com a antiga ainda válida [09:21 Sofia].
+6. `PRD-CEN-08` **Reprocessamento.** Um administrador recoloca na fila uma notificação que esgotou as tentativas [09:18 Diego; 09:36 Sofia].
 
 ## 4. Objetivos e métricas de sucesso
 
@@ -108,22 +108,22 @@ Itens explicitamente descartados ou adiados na reunião:
 
 | Decisão (em linguagem de produto) | Trade-off aceito | ADR |
 | --- | --- | --- |
-| O evento é registrado junto com a mudança de status, e outro processo o envia depois | Ganha consistência e isolamento; aceita uma espera de até 2 segundos | [ADR-001](adrs/ADR-001-outbox-transacional-no-mysql.md), [ADR-002](adrs/ADR-002-worker-separado-com-polling.md) |
-| Cinco reenvios ao longo de cerca de 15 horas (contagem a confirmar, ver PRD-FR-09), depois guarda e reprocessamento manual | Cobre quedas longas; um cliente fora do ar por mais tempo depende de ação do administrador | [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) |
-| Assinatura com secret própria por webhook e troca com 24h de convivência | Mais segurança; o cliente precisa implementar a verificação | [ADR-004](adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md) |
-| Entrega *at-least-once* | Simples e padrão de mercado; repete notificações e transfere a deduplicação ao cliente, o que deve ser destacado no portal | [ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
-| Reuso dos padrões do projeto | Menos risco e menos prazo; sem tecnologias novas | [ADR-006](adrs/ADR-006-reuso-dos-padroes-do-projeto.md) |
-| A notificação reflete o pedido no momento da mudança | O conteúdo pode ficar defasado em relação ao estado atual do pedido, por desenho | [ADR-007](adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md) |
+| O evento é registrado junto com a mudança de status, e outro processo o envia depois | Ganha consistência e isolamento; aceita uma espera de até 2 segundos | [ADR-001](adrs/ADR-001-outbox-transacional-no-mysql.md), [ADR-002](adrs/ADR-002-worker-separado-com-polling.md) `PRD-TRD-03` |
+| Cinco reenvios ao longo de cerca de 15 horas (contagem a confirmar, ver PRD-FR-09), depois guarda e reprocessamento manual | Cobre quedas longas; um cliente fora do ar por mais tempo depende de ação do administrador | [ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md) `PRD-TRD-04` |
+| Assinatura com secret própria por webhook e troca com 24h de convivência | Mais segurança; o cliente precisa implementar a verificação | [ADR-004](adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md) `PRD-TRD-05` |
+| Entrega *at-least-once* | Simples e padrão de mercado; repete notificações e transfere a deduplicação ao cliente, o que deve ser destacado no portal | [ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) `PRD-TRD-01` |
+| Reuso dos padrões do projeto | Menos risco e menos prazo; sem tecnologias novas | [ADR-006](adrs/ADR-006-reuso-dos-padroes-do-projeto.md) `PRD-TRD-06` |
+| A notificação reflete o pedido no momento da mudança | O conteúdo pode ficar defasado em relação ao estado atual do pedido, por desenho | [ADR-007](adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md) `PRD-TRD-02` |
 
 ## 9. Dependências
 
-- **Sistema de pedidos existente**: a notificação depende da mudança de status de pedido já implementada.
-- **Autenticação e perfis existentes** (JWT, roles ADMIN e OPERATOR) para proteger os endpoints.
-- **Banco de dados MySQL** já em uso; nenhuma infraestrutura nova [09:07].
-- **Equipe de Segurança (Sofia)**: revisão de segurança antes do deploy, com no mínimo 2 dias úteis, que deve ser agendada [09:46; 09:49 Sofia].
-- **Produto (Marcos)**: documentação no portal de desenvolvedores, em especial sobre repetição de notificações e como validar a assinatura [09:26; 09:40]; e confirmação do prazo com a Atlas [09:47].
-- **Clientes B2B**: implementar o endpoint receptor com HTTPS, validar a assinatura e deduplicar por identificador de evento.
-- **Equipe de frontend**: dashboard visual é projeto separado e não bloqueia esta feature [09:40 Larissa].
+- `PRD-DEP-04` **Sistema de pedidos existente**: a notificação depende da mudança de status de pedido já implementada.
+- `PRD-DEP-03` **Autenticação e perfis existentes** (JWT, roles ADMIN e OPERATOR) para proteger os endpoints.
+- `PRD-DEP-05` **Banco de dados MySQL** já em uso; nenhuma infraestrutura nova [09:07].
+- `PRD-DEP-01` **Equipe de Segurança (Sofia)**: revisão de segurança antes do deploy, com no mínimo 2 dias úteis, que deve ser agendada [09:46; 09:49 Sofia].
+- `PRD-DEP-02` `PRD-DEP-08` **Produto (Marcos)**: documentação no portal de desenvolvedores, em especial sobre repetição de notificações e como validar a assinatura [09:26; 09:40]; e confirmação do prazo com a Atlas [09:47].
+- `PRD-DEP-06` **Clientes B2B**: implementar o endpoint receptor com HTTPS, validar a assinatura e deduplicar por identificador de evento.
+- `PRD-DEP-07` **Equipe de frontend**: dashboard visual é projeto separado e não bloqueia esta feature [09:40 Larissa].
 
 ## 10. Riscos e mitigação
 
@@ -144,22 +144,22 @@ Probabilidade e impacto abaixo são **avaliações de quem elabora o PRD**, não
 
 A feature está aceita quando:
 
-1. Um cliente consegue cadastrar, editar, listar e remover webhooks, escolhendo os status; a secret é devolvida no cadastro (PRD-FR-01 a 05).
-2. Uma mudança de status gera uma notificação para cada webhook interessado e nenhuma para os não interessados (PRD-FR-05, 06).
-3. A notificação chega ao cliente em menos de 10 segundos no caso normal (PRD-OBJ-01, PRD-NFR-01).
-4. O cliente consegue validar a assinatura com a secret do webhook, e, durante as 24h após a troca, com a secret antiga também (PRD-FR-07, 08).
-5. Uma falha na entrega gera novas tentativas nos intervalos definidos; esgotadas, a notificação fica guardada (PRD-FR-09, 10).
-6. Somente administradores reprocessam notificações guardadas, e o registro mostra quem o fez (PRD-FR-11).
-7. O cliente vê as últimas 100 entregas de um webhook (PRD-FR-12).
-8. Não existe mudança de status sem registro do evento, e a lentidão de um cliente não afeta a mudança de status de nenhum pedido (PRD-FR-14, PRD-NFR-02).
-9. URLs sem HTTPS e mensagens acima de 64 KB são recusadas (PRD-NFR-03, 05).
-10. A revisão de segurança foi concluída antes do deploy (PRD-NFR-12).
+1. `PRD-ACE-01` Um cliente consegue cadastrar, editar, listar e remover webhooks, escolhendo os status; a secret é devolvida no cadastro (PRD-FR-01 a 05).
+2. `PRD-ACE-02` Uma mudança de status gera uma notificação para cada webhook interessado e nenhuma para os não interessados (PRD-FR-05, 06).
+3. `PRD-ACE-03` A notificação chega ao cliente em menos de 10 segundos no caso normal (PRD-OBJ-01, PRD-NFR-01).
+4. `PRD-ACE-04` O cliente consegue validar a assinatura com a secret do webhook, e, durante as 24h após a troca, com a secret antiga também (PRD-FR-07, 08).
+5. `PRD-ACE-05` Uma falha na entrega gera novas tentativas nos intervalos definidos; esgotadas, a notificação fica guardada (PRD-FR-09, 10).
+6. `PRD-ACE-06` Somente administradores reprocessam notificações guardadas, e o registro mostra quem o fez (PRD-FR-11).
+7. `PRD-ACE-07` O cliente vê as últimas 100 entregas de um webhook (PRD-FR-12).
+8. `PRD-ACE-08` Não existe mudança de status sem registro do evento, e a lentidão de um cliente não afeta a mudança de status de nenhum pedido (PRD-FR-14, PRD-NFR-02).
+9. `PRD-ACE-09` URLs sem HTTPS e mensagens acima de 64 KB são recusadas (PRD-NFR-03, 05).
+10. `PRD-ACE-10` A revisão de segurança foi concluída antes do deploy (PRD-NFR-12).
 
 Os critérios técnicos detalhados estão no [FDD](FDD.md), seção "Critérios de aceite técnicos".
 
 ## 12. Estratégia de testes e validação
 
-A reunião não definiu uma estratégia de testes formal. O que consta: testes ponta a ponta fazem parte da integração com o serviço de pedidos [09:46 Larissa]. A estratégia abaixo é uma **proposta** de quem elabora o PRD, alinhada ao que o projeto já faz (testes automatizados já presentes no repositório).
+A reunião não definiu uma estratégia de testes formal. O que consta: testes ponta a ponta fazem parte da integração com o serviço de pedidos [09:46 Larissa]. A estratégia abaixo é uma **proposta** de quem elabora o PRD, alinhada ao que o projeto já faz (testes automatizados já presentes no repositório). `PRD-TST`
 
 - **Testes automatizados de comportamento:** cada critério de aceitação acima vira ao menos um cenário, incluindo o caso de falha que desfaz a mudança de status e o de reenvio até a DLQ.
 - **Testes ponta a ponta:** mudança de status de pedido até a chegada ao receptor simulado, medindo o tempo contra a meta de 10 segundos.

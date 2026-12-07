@@ -1,7 +1,7 @@
 # Relatório Técnico de Revisão do Pacote de Design Docs (2ª auditoria)
 
 - **Data:** 2026-12-07
-- **Commit auditado:** `96367d7` (correções aplicadas sobre a 1ª auditoria)
+- **Commit auditado:** `bd8160f` mais as correções F-N1 a F-N3 desta rodada (commit seguinte). A 2ª auditoria original foi feita sobre `96367d7` e apontou essas 3 falhas menores; este relatório já incorpora a reverificação depois de fechá-las
 - **Auditoria anterior:** commit `544b841` (REPROVADO: 2 falhas críticas, 3 maiores, 12 menores, placar 78/102). Esse relatório permanece no histórico do git (`git show 544b841:docs/REVISAO.md`).
 - **Escopo:** `README.md`, `docs/PRD.md`, `docs/RFC.md`, `docs/FDD.md`, `docs/TRACKER.md`, `docs/adrs/` (7 ADRs + índice) e `docs/prompts/01` a `07`. Fontes de verdade: `TRANSCRICAO.md` e o código em `src/`, `prisma/`, `tests/`.
 - **Método:** todas as verificações automáticas foram refeitas do zero sobre o texto atual (seção 6); os documentos alterados foram relidos; 18 afirmações novas ou alteradas foram conferidas contra a transcrição e as 232 referências "hh:mm Nome" foram conferidas por script. Critérios em três camadas: enunciado original (`git show 35d2815^:README.md`), prompts 01 a 07 e consistência cruzada. Em conflito, vale o enunciado.
@@ -11,9 +11,9 @@
 
 ## 1. Veredito executivo
 
-**VEREDITO: APROVADO COM RESSALVAS.** Nenhum critério de aceite obrigatório do enunciado está violado. As 2 falhas críticas e as 3 maiores da 1ª auditoria foram corrigidas e verificadas. Restam 3 falhas MENORES de polimento e 3 pendências que dependem de decisão humana, não de edição de texto.
+**VEREDITO: APROVADO.** Nenhum critério de aceite do enunciado e nenhum critério dos prompts está violado. As 2 falhas críticas, as 3 maiores e as 12 menores da 1ª auditoria foram corrigidas, e as 3 menores novas da 2ª (F-N1 a F-N3) também. O que resta são decisões que dependem de pessoas, não de edição de texto.
 
-**Placar geral:** **100 de 103 itens cumpridos (97.1%); 3 itens violados ou ausentes** (1ª auditoria: 78 de 102, 76,5%).
+**Placar geral:** **103 de 103 itens cumpridos (100.0%); 0 itens violados ou ausentes** (1ª auditoria: 78 de 102, 76,5%; 2ª, antes de F-N1 a F-N3: 100 de 103, 97,1%).
 
 | Bloco | Cumpridos / total |
 | --- | --- |
@@ -22,24 +22,19 @@
 | 2.3 RFC | 16 / 16 |
 | 2.4 FDD | 18 / 18 |
 | 2.5 ADRs | 13 / 13 |
-| 2.6 Tracker | 10 / 12 |
-| 2.7 README e prompts | 8 / 9 |
+| 2.6 Tracker | 12 / 12 |
+| 2.7 README e prompts | 9 / 9 |
 | 2.8 Consistência geral | 2 / 2 |
 | 3. Auditorias transversais (a a l) | 12 / 12 |
 
-**Falhas por severidade (distintas):** CRÍTICA 0 · MAIOR 0 · MENOR 3. Na 1ª auditoria eram 2 · 3 · 12.
-
-**Falhas que restam**
-1. **[MENOR] IDs do Tracker só em parte navegáveis a partir dos documentos (F-N1).** 90 de 231 IDs de linhas não-ADR aparecem no documento de origem (eram 31 de 155).
-2. **[MENOR] Granularidade do Tracker nos ADRs (F-N2).** O Tracker cobre 12 de 21 alternativas e 5 de 23 consequências negativas dos ADRs. O critério global de 80% passa; o detalhe fino dos ADRs não.
-3. **[MENOR] Checklists dos prompts 01 a 04 e 06 sem marcação (F-N3).** Só o prompt 05 registra o resultado da própria verificação.
+**Falhas por severidade (distintas):** CRÍTICA 0 · MAIOR 0 · MENOR 0. Na 1ª auditoria eram 2 · 3 · 12; na 2ª, 0 · 0 · 3.
 
 **Pendências que dependem de decisão humana** (os documentos já as sinalizam como proposta ou questão em aberto):
 - Contagem de "5 tentativas": envio inicial + 5 reenvios, ou 5 envios no total. Está no RFC como Q11. Precisa de Larissa e Diego.
 - Onde nasce `WEBHOOK_INVALID_URL`: no `WebhookService` (proposta atual) ou no Zod com `VALIDATION_ERROR` (alternativa descrita no FDD §5.1).
 - Mitigação do bloqueio entre clientes (FDD-RISK-10): concorrência limitada ou lote menor.
 
-**Pontos fortes verificados:** 355 timestamps citados existem na transcrição; 232 pares "hh:mm Nome" têm o falante correto; 64 links relativos resolvem; nenhum arquivo fora de `docs/` e `README.md` foi alterado; nenhum item descartado ou adiado virou requisito; cobertura do Tracker de 88,8% (era cerca de 65%).
+**Pontos fortes verificados:** 355 timestamps citados existem na transcrição; 232 pares "hh:mm Nome" têm o falante correto; 64 links relativos resolvem; nenhum arquivo fora de `docs/` e `README.md` foi alterado; nenhum item descartado ou adiado virou requisito; cobertura do Tracker de 99,6% (era cerca de 65%); os 231 IDs de linhas não-ADR do Tracker aparecem no documento de origem.
 
 ---
 
@@ -130,18 +125,18 @@
 
 ### 2.6 Tracker (`docs/TRACKER.md`)
 
-- [X] Arquivo existe e segue o formato de tabela obrigatório — Origem: Enunciado req. 5; Prompt 05 — Evidência: cabeçalho exato; 288 linhas, todas com 6 células (V13).
+- [X] Arquivo existe e segue o formato de tabela obrigatório — Origem: Enunciado req. 5; Prompt 05 — Evidência: cabeçalho exato; 316 linhas, todas com 6 células (V13).
 - [X] IDs únicos e nenhum `|` dentro de célula — Origem: Prompt 05 — Evidência: 0 duplicados; 0 linhas anômalas (V13).
-- [X] Pelo menos 70% das linhas têm Fonte `TRANSCRICAO` com `[hh:mm] Nome` válido — Origem: Enunciado — Evidência: 250 de 288 (86,8%), todas válidas (V13).
-- [X] Todo par `[hh:mm] Nome` existe na transcrição com o falante correto — Origem: Prompt 05 — Evidência: 0 inválidos em 250 (V13).
+- [X] Pelo menos 70% das linhas têm Fonte `TRANSCRICAO` com `[hh:mm] Nome` válido — Origem: Enunciado — Evidência: 278 de 316 (88,0%), todas válidas (V13).
+- [X] Todo par `[hh:mm] Nome` existe na transcrição com o falante correto — Origem: Prompt 05 — Evidência: 0 inválidos em 278 (V13).
 - [X] Pelo menos 5 linhas com Fonte `CODIGO` e caminho real — Origem: Enunciado — Evidência: 38 linhas, 17 caminhos distintos, todos existentes (V13).
 - [X] Coluna "Documento" aponta para arquivos existentes — Origem: Prompt 05 — Evidência: 0 ausentes (V13).
-- [X] Pelo menos 80% dos itens identificáveis dos documentos têm linha correspondente — Origem: Enunciado ("Cobertura mínima"); Prompt 05 — Evidência: 100% das 171 unidades enumeráveis de PRD, RFC e FDD (era 64,7%) e 50 de 78 unidades dos ADRs; total 221 de 249, ou 88,8% (V14). Todos os 46 IDs definidos no PRD têm linha (V15) (corrige F-01).
+- [X] Pelo menos 80% dos itens identificáveis dos documentos têm linha correspondente — Origem: Enunciado ("Cobertura mínima"); Prompt 05 — Evidência: 100% das 171 unidades enumeráveis de PRD, RFC e FDD (era 64,7%) e 77 de 78 unidades dos ADRs; total 248 de 249, ou 99,6% (V14). Todos os 46 IDs definidos no PRD têm linha (V15) (corrige F-01).
 - [X] Itens `[PROPOSTA]` registrados com Tipo "Proposta" — Origem: Prompt 05 (procedimento 3) — Evidência: 30 linhas "Proposta" (eram 9); as 5 linhas que estavam com outro tipo foram reclassificadas; `FDD-PROP-01` a `10` cobrem as propostas temáticas do FDD (41 marcações, várias no mesmo tema). Itens menores, como `customerId` em query string no `GET`, seguem só no texto do FDD.
 - [X] Fonte e Localização de cada linha sustentam o item — Origem: Enunciado — Evidência: as 3 linhas apontadas antes foram corrigidas (RFC-META-01 passou a "Proposta" com [09:50] Larissa; ADR-007-CTX virou "Contexto"; ADR-006-NEG foi dividida em duas); amostra de 20 linhas novas conferida contra a fala citada, sem divergência.
 - [X] Todos os IDs de FR, NFR, OBJ, OOS e RISK do PRD têm linha — Origem: Prompt 05 — Evidência: 46 de 46 (V15).
-- [ ] Tracker navegável a partir dos documentos — Origem: Prompt 05 ("reuse os IDs que já existem nos documentos") — VIOLADO (parcial) — Severidade: MENOR — Justificativa: 90 de 231 IDs de linhas não-ADR aparecem no documento de origem: PRD 46 de 81, RFC 26 de 40, FDD 18 de 110 (V15). Foram numerados no documento os OOS e riscos do PRD, as alternativas, questões e riscos do RFC, e a matriz de erros e os riscos do FDD. Faltam, por exemplo, `PRD-DEP/CEN/TRD/ACE`, `RFC-META/CTX/PROP`, `FDD-FLX/WRK/CONTRATO/RES/ACE/OBJ/INT` e todos os IDs de ADR — Correção sugerida: acrescentar uma coluna ID às tabelas e listas restantes (F-N1).
-- [ ] Granularidade do Tracker nos ADRs — Origem: Prompt 05 (procedimento 1: "liste os itens identificáveis: alternativas, trade-offs") — VIOLADO (parcial) — Severidade: MENOR — Justificativa: dos itens dos 7 ADRs, o Tracker cobre 33 de 34 decisões, 12 de 21 alternativas e 5 de 23 consequências negativas (V14). Faltam, por exemplo, as alternativas "Secret sem rotação", "Rotação com corte imediato" e "Sem assinatura" (ADR-004), as 2 do ADR-006, e a maioria das consequências negativas. O total passa dos 80% exigidos, mas o detalhe dos ADRs fica abaixo — Correção sugerida: acrescentar cerca de 25 linhas de ADR (F-N2).
+- [X] Tracker navegável a partir dos documentos — Origem: Prompt 05 ("reuse os IDs que já existem nos documentos") — Evidência: os 231 IDs de linhas não-ADR do Tracker aparecem no documento de origem (PRD 81/81, RFC 40/40, FDD 110/110; V15). Eram 90 de 231 (corrige F-N1). Os IDs foram colocados em colunas ID de tabelas e como prefixo ou sufixo `ID` em listas, cabeçalhos e parágrafos.
+- [X] Granularidade do Tracker nos ADRs — Origem: Prompt 05 (procedimento 1: "liste os itens identificáveis: alternativas, trade-offs") — Evidência: dos itens dos 7 ADRs, o Tracker cobre 33 de 34 decisões, 21 de 21 alternativas e 23 de 23 consequências negativas (V14). Foram acrescentadas 28 linhas `ADR-NNN-ALT-NN` e `ADR-NNN-NEG-NN` (corrige F-N2). A alternativa de cada ADR que a reunião não discutiu (por exemplo "Sem assinatura", "Reprocessamento automático") está rotulada "plausível, não discutida" no resumo da linha.
 
 ### 2.7 README do processo (`README.md`) e prompts
 
@@ -153,7 +148,7 @@
 - [X] É honesto sobre o que ficou como proposta ou em aberto — Origem: Prompt 06 — Evidência: parágrafo final do README.
 - [X] Todo caminho citado existe e o README reflete o estado atual — Origem: Prompt 06 — Evidência: V11 não aponta mais `docs/adrs/ADR-001` como caminho; o README diz "Os sete prompts", inclui o passo 8 (revisão) e `docs/REVISAO.md` na navegação.
 - [X] Nenhuma alteração além do `README.md` e do prompt 06 no commit da etapa 6 — Origem: Prompt 06 — Evidência: `git show --name-status 35d2815`.
-- [ ] Prompts com o resultado da própria verificação registrado — Origem: README ("Critérios de verificação no próprio arquivo de prompt") e Prompts 01 a 07 — AUSENTE (parcial) — Severidade: MENOR — Justificativa: só o prompt 05 tem itens marcados (`[x]`). Os critérios dos prompts 01 a 04 e 06 estão todos `[ ]`, e os do 07 também, embora as etapas tenham sido executadas e esta auditoria as verifique — Correção sugerida: marcar os critérios dos prompts 01 a 04, 06 e 07 com base nesta auditoria (F-N3).
+- [X] Prompts com o resultado da própria verificação registrado — Origem: README ("Critérios de verificação no próprio arquivo de prompt") e Prompts 01 a 07 — Evidência: os critérios dos prompts 01 a 04, 06 e 07 foram marcados `[x]` com uma nota que remete a esta auditoria; o prompt 05 já estava marcado. `grep -c '\- \[ \]'` retorna 0 nos prompts 01 a 06; o 07 mantém 2 ocorrências, que são o modelo de linha do próprio texto do prompt (corrige F-N3).
 
 ### 2.8 Consistência geral (Enunciado)
 
@@ -170,7 +165,7 @@
 - [X] **(d) Altura dos documentos e duplicação** — Evidência: o RFC não invade o FDD; o PRD não cita mais classes, caminhos ou identificadores técnicos (exceto a rota `GET /orders`, fato do problema). A lista 1m/5m/30m/2h/12h agora aparece em 1 nível por documento: PRD-FR-09 (produto), ADR-003 (decisão), FDD §4.3 (especificação), RFC-Q-11 (questão); README e Tracker são metadocumentos. O RFC deixou de repeti-la em §4.
 - [X] **(e) Consistência numérica e terminológica** — Evidência: retry, 2 s, 10 s, 64 KB, 24 h, 100 entregas, estados da outbox e nomes de tabela coincidem (V9). As divergências de comportamento da 1ª auditoria (Zod versus `WEBHOOK_INVALID_URL`; compatibilidade de `PATCH /orders/:id/status`) foram resolvidas.
 - [X] **(f) Código** — Evidência: 20 afirmações de código conferidas (V12), todas corretas, incluindo a nova sobre `user.routes.ts` (`requireRole('ADMIN')` na linha 15 e `GET /users/:id`).
-- [X] **(g) Tracker** — Evidência: cobertura 88,8%; 86,8% `TRANSCRICAO`; 38 linhas `CODIGO`; 0 pares ou caminhos inválidos; 0 IDs repetidos; propostas tipadas. Os pontos que restam estão em 2.6 (F-N1 e F-N2).
+- [X] **(g) Tracker** — Evidência: cobertura 99,6%; 88,0% `TRANSCRICAO`; 38 linhas `CODIGO`; 0 pares ou caminhos inválidos; 0 IDs repetidos; propostas tipadas; IDs navegáveis (F-N1 e F-N2 fechadas).
 - [X] **(h) Links** — Evidência: 64 links relativos, nenhum quebrado (V6).
 - [X] **(i) Escopo da entrega** — Evidência: V3.
 - [X] **(j) Honestidade do README** — Evidência: prompts exibidos idênticos aos arquivos; iterações nº 1, nº 2 e nº 6 confirmadas pelo git; a conferência do Tracker "por script" é confirmada por V13. As demais afirmações de processo (subagente Explore, modo de planejamento, plano rejeitado, erro de referência do FDD corrigido antes do commit) não deixam rastro no git; ver seção 8.
@@ -198,7 +193,9 @@
 | ADR-006 × ADR-002 | MENOR | Corrigida | ADR-006 remete ao ADR-002 |
 | Propostas sem tipo "Proposta" | MENOR | Corrigida | 30 linhas "Proposta"; 5 reclassificadas |
 | Fontes e tipos do Tracker | MENOR | Corrigida | 3 linhas ajustadas |
-| IDs do Tracker fora dos documentos | MENOR | Parcial | 31/155 para 90/231 (F-N1) |
+| IDs do Tracker fora dos documentos | MENOR | Corrigida (F-N1) | 31/155, depois 90/231, agora 231/231 |
+| F-N2 Granularidade do Tracker nos ADRs | MENOR | Corrigida | alternativas 12/21 para 21/21; consequências negativas 5/23 para 23/23 |
+| F-N3 Checklists dos prompts sem marcação | MENOR | Corrigida | prompts 01 a 04, 06 e 07 marcados com remissão a esta auditoria |
 | README desatualizado | MENOR | Corrigida | README cita 7 prompts, passo 8 e `docs/REVISAO.md` |
 
 ---
@@ -229,14 +226,14 @@ Scripts em `/tmp/claude-1000/s/762718421022/scratchpad/` (`tracker_check.py`, `c
 | V5 | Requisitos do PRD | `grep -oE '^\| PRD-FR-[0-9]+'` | 15 FR, 12 NFR |
 | V6 | Links relativos | `links_paths.py` | 64 verificados, 0 quebrados |
 | V7 | Timestamps e falantes | script Python (`09:\d\d` e `hh:mm Nome`) em PRD, RFC, FDD e ADRs | 355 timestamps, 0 inexistentes; 232 pares, 0 falantes errados |
-| V8 | Tamanho | `wc -w` | RFC 1.783; PRD 2.838; FDD 4.340 palavras |
+| V8 | Tamanho | `wc -w` | RFC 1.797; PRD 2.873; FDD 4.443 palavras |
 | V9 | Consistência numérica | `grep -c` de 64 KB, 24 h, 12h, 100, 10 s e 2 s por documento; leitura cruzada | valores coincidentes |
 | V10 | Descartados e altura | `grep -i -E "e-mail\|rate limit\|dashboard\|arquiv\|exactly\|inbound\|multi"`; busca de identificadores e caminhos no PRD e de DDL e `WEBHOOK_` no RFC | só em contexto de exclusão; PRD sem classes ou caminhos; RFC sem DDL ou matriz |
 | V11 | Caminhos citados | `links_paths.py` | 4 inexistentes, todos novos e rotulados |
 | V12 | Fatos de código | leitura de `order.service.ts`, `http-errors.ts`, `auth.middleware.ts`, `error.middleware.ts`, `logger`, `routes`, `server.ts`, `package.json`, `schema.prisma`; `grep -rn "requireRole(" src` | 20 de 20 corretas; `requireRole('ADMIN')` em `user.routes.ts:15` |
-| V13 | Estrutura do Tracker | `tracker_check.py` | 288 linhas; 0 duplicados; 0 fora de 6 células; 250 `TRANSCRICAO` (86,8%); 38 `CODIGO`; 0 pares e 0 caminhos inválidos |
-| V14 | Cobertura do Tracker | `coverage.py` e contagem das seções de ADR | 171 de 171 unidades de PRD, RFC e FDD; 50 de 78 de ADR; total 221 de 249 (88,8%) |
-| V15 | IDs no documento de origem | script Python | 90 de 231 (PRD 46/81, RFC 26/40, FDD 18/110); 46 de 46 IDs do PRD com linha no Tracker |
+| V13 | Estrutura do Tracker | `tracker_check.py` | 316 linhas; 0 duplicados; 0 fora de 6 células; 278 `TRANSCRICAO` (88,0%); 38 `CODIGO`; 0 pares e 0 caminhos inválidos |
+| V14 | Cobertura do Tracker | `coverage.py` e contagem das seções de ADR | 171 de 171 unidades de PRD, RFC e FDD; 77 de 78 de ADR; total 248 de 249 (99,6%) |
+| V15 | IDs no documento de origem | script Python | 231 de 231 (PRD 81/81, RFC 40/40, FDD 110/110); 46 de 46 IDs do PRD com linha no Tracker |
 | V16 | README | `grep '^## '` e comparação dos blocos ```text com `docs/prompts/` | 6 seções; prompts 01 e 05 idênticos; "Os sete prompts" |
 | V17 | Histórico | `git log --oneline`; `git show --stat 2bf44e7` | etapas 1 a 7 e correções em commits distintos; iterações nº 1, 2 e 6 confirmadas |
 
@@ -244,12 +241,11 @@ Scripts em `/tmp/claude-1000/s/762718421022/scratchpad/` (`tracker_check.py`, `c
 
 ## 7. Plano de correção
 
-| Prioridade | Falha | Arquivo | Ação | Esforço (estimativa do revisor) |
-| --- | --- | --- | --- | --- |
-| MENOR | F-N1 | `docs/PRD.md`, `RFC.md`, `FDD.md`, ADRs | Acrescentar coluna ID às tabelas e listas restantes para que os IDs do Tracker apareçam nos documentos | M |
-| MENOR | F-N2 | `docs/TRACKER.md` | Acrescentar cerca de 25 linhas para alternativas e consequências negativas dos ADRs | P |
-| MENOR | F-N3 | `docs/prompts/01`–`04`, `06`, `07` | Marcar `[x]` nos critérios de verificação com base nesta auditoria | P |
-| Decisão | Q11, `WEBHOOK_INVALID_URL`, FDD-RISK-10 | RFC e ADRs | Levar à sessão de revisão de Larissa, Bruno e Diego e registrar as respostas | fora do escopo de texto |
+Não há falha aberta de texto. Resta uma ação de processo, fora do alcance de edição:
+
+| Prioridade | Item | Ação | Quem |
+| --- | --- | --- | --- |
+| Decisão | Q11, `WEBHOOK_INVALID_URL`, FDD-RISK-10 | Levar à sessão de revisão de Larissa, Bruno e Diego e registrar as respostas nos ADRs, RFC e FDD | Larissa, Bruno, Diego (e Marcos, para a questão do prazo) |
 
 ---
 

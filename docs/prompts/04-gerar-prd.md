@@ -43,10 +43,12 @@ REGRAS
 
 ## Critérios de verificação da etapa
 
-- [ ] As 12 seções obrigatórias presentes.
-- [ ] Pelo menos 8 requisitos funcionais, todos com origem na reunião.
-- [ ] Pelo menos 1 objetivo com métrica e meta quantitativa.
-- [ ] Pelo menos 2 itens descartados/adiados em "Fora de escopo".
-- [ ] Pelo menos 2 riscos com probabilidade, impacto e mitigação.
-- [ ] Sem detalhe de implementação que pertença ao FDD.
-- [ ] Nenhuma alteração fora de `docs/`.
+Marcados com base na auditoria de `docs/REVISAO.md` (2ª auditoria, commit `96367d7`; evidências e verificações por script na seção 6 do relatório).
+
+- [x] As 12 seções obrigatórias presentes.
+- [x] Pelo menos 8 requisitos funcionais, todos com origem na reunião.
+- [x] Pelo menos 1 objetivo com métrica e meta quantitativa.
+- [x] Pelo menos 2 itens descartados/adiados em "Fora de escopo".
+- [x] Pelo menos 2 riscos com probabilidade, impacto e mitigação.
+- [x] Sem detalhe de implementação que pertença ao FDD.
+- [x] Nenhuma alteração fora de `docs/`.

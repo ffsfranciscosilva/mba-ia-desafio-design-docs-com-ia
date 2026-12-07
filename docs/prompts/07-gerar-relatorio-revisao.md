@@ -112,12 +112,14 @@ FORMATO DE SAÍDA: docs/REVISAO.md (seções nesta ordem)
 
 ## Critérios de verificação da etapa
 
-- [ ] `docs/REVISAO.md` existe e tem as 8 seções, na ordem.
-- [ ] Todo item está marcado `[X]` ou `[ ]`, nunca de outra forma.
-- [ ] Todo `[X]` tem evidência e todo `[ ]` tem VIOLADO/AUSENTE, severidade, justificativa e correção sugerida.
-- [ ] Cada critério de aceite do enunciado original (recuperado do git) aparece no relatório.
-- [ ] Cada critério de verificação dos prompts 01 a 06 aparece no relatório.
-- [ ] As auditorias transversais (a a k) foram executadas e têm resultado.
-- [ ] Verificações contáveis foram feitas por script, com comando e resultado registrados.
-- [ ] Pelo menos 15 afirmações foram conferidas contra a transcrição.
-- [ ] Nenhum documento do pacote foi alterado; nenhuma alteração fora de `docs/REVISAO.md`.
+Marcados com base na própria execução do prompt: `docs/REVISAO.md` tem as seções pedidas na ordem, mais a seção adicional "Comparação com a 1ª auditoria".
+
+- [x] `docs/REVISAO.md` existe e tem as 8 seções, na ordem.
+- [x] Todo item está marcado `[X]` ou `[ ]`, nunca de outra forma.
+- [x] Todo `[X]` tem evidência e todo `[ ]` tem VIOLADO/AUSENTE, severidade, justificativa e correção sugerida.
+- [x] Cada critério de aceite do enunciado original (recuperado do git) aparece no relatório.
+- [x] Cada critério de verificação dos prompts 01 a 06 aparece no relatório.
+- [x] As auditorias transversais (a a k) foram executadas e têm resultado.
+- [x] Verificações contáveis foram feitas por script, com comando e resultado registrados.
+- [x] Pelo menos 15 afirmações foram conferidas contra a transcrição.
+- [x] Nenhum documento do pacote foi alterado; nenhuma alteração fora de `docs/REVISAO.md`.

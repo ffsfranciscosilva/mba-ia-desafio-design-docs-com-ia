@@ -50,10 +50,12 @@ REGRAS
 
 ## Critérios de verificação da etapa
 
-- [ ] As 12 seções obrigatórias presentes.
-- [ ] Pelo menos 4 endpoints com request/response, headers e status codes.
-- [ ] Matriz de erros com códigos `WEBHOOK_*`.
-- [ ] Seção "Integração com o sistema existente" com pelo menos 4 caminhos reais.
-- [ ] Tudo que não vem da reunião está marcado `[PROPOSTA]`.
-- [ ] Nenhum item descartado/adiado aparece como requisito.
-- [ ] Nenhuma alteração fora de `docs/`.
+Marcados com base na auditoria de `docs/REVISAO.md` (2ª auditoria, commit `96367d7`; evidências e verificações por script na seção 6 do relatório).
+
+- [x] As 12 seções obrigatórias presentes.
+- [x] Pelo menos 4 endpoints com request/response, headers e status codes.
+- [x] Matriz de erros com códigos `WEBHOOK_*`.
+- [x] Seção "Integração com o sistema existente" com pelo menos 4 caminhos reais.
+- [x] Tudo que não vem da reunião está marcado `[PROPOSTA]`.
+- [x] Nenhum item descartado/adiado aparece como requisito.
+- [x] Nenhuma alteração fora de `docs/`.

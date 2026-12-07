@@ -46,10 +46,12 @@ REGRAS
 
 ## Critérios de verificação da etapa
 
-- [ ] Todas as 8 seções obrigatórias presentes.
-- [ ] Pelo menos 2 alternativas, cada uma com trade-off.
-- [ ] Pelo menos 2 questões em aberto vindas da reunião.
-- [ ] Pelo menos 2 links para ADRs existentes.
-- [ ] Sem detalhe de implementação que pertença ao FDD.
-- [ ] Nenhum item descartado/adiado aparece como requisito.
-- [ ] Nenhuma alteração fora de `docs/`.
+Marcados com base na auditoria de `docs/REVISAO.md` (2ª auditoria, commit `96367d7`; evidências e verificações por script na seção 6 do relatório).
+
+- [x] Todas as 8 seções obrigatórias presentes.
+- [x] Pelo menos 2 alternativas, cada uma com trade-off.
+- [x] Pelo menos 2 questões em aberto vindas da reunião.
+- [x] Pelo menos 2 links para ADRs existentes.
+- [x] Sem detalhe de implementação que pertença ao FDD.
+- [x] Nenhum item descartado/adiado aparece como requisito.
+- [x] Nenhuma alteração fora de `docs/`.

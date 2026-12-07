@@ -30,8 +30,10 @@ REGRAS
 
 ## Critérios de verificação da etapa
 
-- [ ] As 6 seções obrigatórias presentes.
-- [ ] Pelo menos 1 ferramenta de IA listada.
-- [ ] Pelo menos 2 prompts em blocos de código, iguais aos de `docs/prompts/`.
-- [ ] Pelo menos 2 iterações concretas e reais.
-- [ ] Todo caminho citado existe.
+Marcados com base na auditoria de `docs/REVISAO.md` (2ª auditoria, commit `96367d7`; evidências e verificações por script na seção 6 do relatório).
+
+- [x] As 6 seções obrigatórias presentes.
+- [x] Pelo menos 1 ferramenta de IA listada.
+- [x] Pelo menos 2 prompts em blocos de código, iguais aos de `docs/prompts/`.
+- [x] Pelo menos 2 iterações concretas e reais.
+- [x] Todo caminho citado existe.

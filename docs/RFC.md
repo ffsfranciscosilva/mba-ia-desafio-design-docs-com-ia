@@ -7,8 +7,8 @@
 | **Autor** | Larissa (Tech Lead), que assumiu abrir o documento de design em [09:50] |
 | **Status** | Em revisão |
 | **Data** | 2026-12-07 (submissão do RFC). A transcrição informa apenas "quinta-feira, 09:00" para a reunião, sem data |
-| **Revisores** | Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Segurança) |
-| **Revisão técnica prevista** | Sessão de Larissa com Bruno e Diego antes de codar [09:50]; revisão de segurança da Sofia, com ao menos 2 dias úteis, antes do deploy [09:46] |
+| **Revisores** | Larissa (Tech Lead), Marcos (PM), Bruno (Eng. Pleno, Pedidos), Diego (Eng. Sênior, Plataforma), Sofia (Segurança) `RFC-META-01` |
+| **Revisão técnica prevista** | Sessão de Larissa com Bruno e Diego antes de codar [09:50]; revisão de segurança da Sofia, com ao menos 2 dias úteis, antes do deploy [09:46] `RFC-META-02` `RFC-REV-01` |
 
 ## 2. Resumo executivo (TL;DR)
 
@@ -16,13 +16,13 @@ Propomos notificar clientes B2B por webhook sempre que o status de um pedido mud
 
 ## 3. Contexto e problema
 
-Três clientes B2B (Atlas Comercial, MaxDistribuição e Nova Cargo) pediram formalmente para ser notificados quando o status de seus pedidos muda. Hoje consultam `GET /orders` periodicamente, o que deixa a integração lenta e cara para eles. A Atlas indicou que pode migrar para um concorrente se a entrega não ocorrer até o fim do trimestre [09:00 Marcos]. Para eles, "tempo real" significa menos de 10 segundos [09:02 Marcos]. O fluxo é **somente de saída**: eles recebem, não enviam [09:02 Marcos].
+Três clientes B2B (Atlas Comercial, MaxDistribuição e Nova Cargo) pediram formalmente para ser notificados quando o status de seus pedidos muda. Hoje consultam `GET /orders` periodicamente, o que deixa a integração lenta e cara para eles. A Atlas indicou que pode migrar para um concorrente se a entrega não ocorrer até o fim do trimestre [09:00 Marcos]. Para eles, "tempo real" significa menos de 10 segundos [09:02 Marcos]. O fluxo é **somente de saída**: eles recebem, não enviam [09:02 Marcos]. `RFC-CTX-01` `RFC-CTX-02` `RFC-CTX-03`
 
-O ponto técnico sensível é o `OrderService.changeStatus` (`src/modules/orders/order.service.ts`). Ele já executa, numa única `prisma.$transaction`, a atualização do pedido, o registro em `order_status_history` e o ajuste de estoque. Uma chamada HTTP nesse caminho ligaria a latência e a disponibilidade de cada cliente à mudança de status de todos os pedidos [09:04 Bruno]. A aplicação hoje não tem eventos, filas nem notificação externa.
+O ponto técnico sensível é o `OrderService.changeStatus` (`src/modules/orders/order.service.ts`). Ele já executa, numa única `prisma.$transaction`, a atualização do pedido, o registro em `order_status_history` e o ajuste de estoque. Uma chamada HTTP nesse caminho ligaria a latência e a disponibilidade de cada cliente à mudança de status de todos os pedidos [09:04 Bruno]. A aplicação hoje não tem eventos, filas nem notificação externa. `RFC-CTX-04`
 
 ## 4. Proposta técnica
 
-Visão geral dos componentes:
+Visão geral dos componentes: `RFC-PROP-01`
 
 ```mermaid
 flowchart LR
@@ -43,13 +43,13 @@ Os blocos da proposta, cada um com sua decisão registrada:
 - **Payload em snapshot.** O evento é gravado já renderizado, refletindo o pedido no momento da mudança ([ADR-007](adrs/ADR-007-payload-renderizado-na-insercao-da-outbox.md)).
 - **Worker separado com polling de 2s**, em nova entry-point `src/worker.ts` (`npm run worker`), seguindo o modelo de `src/server.ts`. Ordenação garantida só por `order_id` e só com um worker ([ADR-002](adrs/ADR-002-worker-separado-com-polling.md)).
 - **Retry e DLQ.** Backoff exponencial e, esgotado, DLQ em tabela própria com replay manual por ADMIN ([ADR-003](adrs/ADR-003-retry-com-backoff-e-dlq.md)). A contagem de tentativas depende de confirmação (Q11).
-- **Segurança de envio.** HMAC-SHA256 sobre o corpo, secret única por endpoint, rotação com 24h de convivência ([ADR-004](adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md)). A URL deve ser HTTPS [09:23 Sofia].
+- **Segurança de envio.** HMAC-SHA256 sobre o corpo, secret única por endpoint, rotação com 24h de convivência ([ADR-004](adrs/ADR-004-assinatura-hmac-sha256-com-secret-por-endpoint.md)). A URL deve ser HTTPS [09:23 Sofia]. `RFC-PROP-05`
 - **Semântica de entrega.** At-least-once, com `X-Event-Id` para o cliente deduplicar ([ADR-005](adrs/ADR-005-entrega-at-least-once-com-x-event-id.md)).
 - **Reuso do projeto.** Módulo `src/modules/webhooks`, `AppError`, códigos `WEBHOOK_*`, Pino, error middleware e Zod ([ADR-006](adrs/ADR-006-reuso-dos-padroes-do-projeto.md)).
 
-**Superfície para o cliente (visão geral).** Autenticados por JWT, qualquer role: cadastrar, editar, remover e listar webhooks de um customer (com lista de status desejados e `customer_id` informado no body ou no path, não vindo do JWT) [09:31–09:33 Marcos, Larissa, Bruno], rotacionar a secret [09:21 Sofia] e consultar as últimas 100 entregas em `GET /webhooks/:id/deliveries` [09:34 Marcos]. Somente ADMIN: replay da DLQ em `POST /admin/webhooks/dead-letter/:id/replay` [09:35–09:36]. Contratos, payload e headers estão no FDD.
+**Superfície para o cliente (visão geral).** Autenticados por JWT, qualquer role: cadastrar, editar, remover e listar webhooks de um customer (com lista de status desejados e `customer_id` informado no body ou no path, não vindo do JWT) [09:31–09:33 Marcos, Larissa, Bruno], rotacionar a secret [09:21 Sofia] e consultar as últimas 100 entregas em `GET /webhooks/:id/deliveries` [09:34 Marcos]. Somente ADMIN: replay da DLQ em `POST /admin/webhooks/dead-letter/:id/replay` [09:35–09:36]. Contratos, payload e headers estão no FDD. `RFC-PROP-02` `RFC-PROP-03` `RFC-PROP-04`
 
-**Fora do escopo desta fase:** e-mail ao cliente em falhas [09:37 Larissa], dashboard visual [09:40 Larissa], arquivamento de eventos entregues [09:08 Diego], escala com múltiplos workers [09:13 Diego], exactly-once [09:25 Diego] e webhooks de entrada [09:02 Marcos].
+**Fora do escopo desta fase:** e-mail ao cliente em falhas [09:37 Larissa], dashboard visual [09:40 Larissa], arquivamento de eventos entregues [09:08 Diego], escala com múltiplos workers [09:13 Diego], exactly-once [09:25 Diego] e webhooks de entrada [09:02 Marcos]. `RFC-ESC-01`
 
 ## 5. Alternativas consideradas
 
@@ -87,7 +87,7 @@ Os itens 7 a 11 serão tratados como propostas explícitas no FDD, até confirma
 ## 7. Impacto e riscos
 
 **Impacto no sistema existente**
-- `OrderService.changeStatus` passa a chamar `publishWebhookEvent(tx, order, fromStatus, toStatus)` dentro da transação. Se a gravação na outbox falhar, a mudança de status sofre rollback [09:40–09:41 Bruno, Diego]. É a única alteração em código de pedidos.
+- `OrderService.changeStatus` passa a chamar `publishWebhookEvent(tx, order, fromStatus, toStatus)` dentro da transação. Se a gravação na outbox falhar, a mudança de status sofre rollback [09:40–09:41 Bruno, Diego]. É a única alteração em código de pedidos. `RFC-IMP-01`
 - Novo processo a implantar (worker) e novo script `npm run worker`. Não há infraestrutura nova além do MySQL atual.
 - Novas tabelas: outbox, DLQ e configuração de webhooks, e provavelmente um registro das entregas para o endpoint de histórico. Esta última tabela não foi discutida e será definida no FDD.
 - Novos endpoints públicos e um endpoint administrativo.

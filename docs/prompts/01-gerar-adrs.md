@@ -49,9 +49,11 @@ REGRAS
 
 ## Critérios de verificação da etapa
 
-- [ ] Todas as 5 seções obrigatórias em cada ADR.
-- [ ] Pelo menos 5 das 6 decisões do desafio cobertas (aqui: 7 ADRs).
-- [ ] Pelo menos 1 ADR referencia código existente por caminho real.
-- [ ] Nenhum item descartado/adiado aparece como decisão.
-- [ ] Timestamps citados existem em `TRANSCRICAO.md`.
-- [ ] Nenhuma alteração fora de `docs/`.
+Marcados com base na auditoria de `docs/REVISAO.md` (2ª auditoria, commit `96367d7`; evidências e verificações por script na seção 6 do relatório).
+
+- [x] Todas as 5 seções obrigatórias em cada ADR.
+- [x] Pelo menos 5 das 6 decisões do desafio cobertas (aqui: 7 ADRs).
+- [x] Pelo menos 1 ADR referencia código existente por caminho real.
+- [x] Nenhum item descartado/adiado aparece como decisão.
+- [x] Timestamps citados existem em `TRANSCRICAO.md`.
+- [x] Nenhuma alteração fora de `docs/`.
